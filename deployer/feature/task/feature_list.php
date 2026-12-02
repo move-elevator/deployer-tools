@@ -1,11 +1,19 @@
 <?php
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
 use Symfony\Component\Console\Helper\Table;
 
-task('feature:list', function () {
-
+task('feature:list', static function () {
     checkVerbosity();
 
     debug('Collection statistic information');
@@ -16,24 +24,26 @@ task('feature:list', function () {
     // build up statistic table for output
     foreach ($directoryStats as $stat) {
         // only regard directories
-        if (strtolower($stat[0]) !== 'directory' && strtolower($stat[0]) !== 'verzeichnis') continue;
+        if ('directory' !== strtolower($stat[0]) && 'verzeichnis' !== strtolower($stat[0])) {
+            continue;
+        }
 
         if (isFeatureSubdomainMode()) {
             $publicUrl = getFeatureSubdomainUrl($stat[2]);
         } else {
-            $publicUrl = get('public_urls')[0] . $stat[2];
+            $publicUrl = get('public_urls')[0].$stat[2];
             if (!isUrlShortener()) {
-                $publicUrl .= '/current/' . get('web_path');
+                $publicUrl .= '/current/'.get('web_path');
             }
         }
         $table[] = [
             $stat[2],
-            date("d.m.Y H:i" , (int)$stat[1]),
-            $publicUrl
+            date('d.m.Y H:i', (int) $stat[1]),
+            $publicUrl,
         ];
     }
 
-    /**
+    /*
      * +----------------+------------------ stage ------------------------------------+
      * | Feature Branch | Modification Date | Public URL                               |
      * +----------------+-------------------+-----------------------------------------+
@@ -43,25 +53,25 @@ task('feature:list', function () {
      */
     (new Table(output()))
         ->setHeaderTitle(currentHost()->getAlias())
-        ->setHeaders(["Feature Branch", 'Modification Date', 'Public URL'])
+        ->setHeaders(['Feature Branch', 'Modification Date', 'Public URL'])
         ->setRows($table)
         ->render();
-
 })
     ->select('type=feature-branch-deployment')
     ->desc('List all available feature branch instances')
 ;
 
 /**
- * Get a list with statistic information of all available feature branches
+ * Get a list with statistic information of all available feature branches.
  *
  * @throws \Deployer\Exception\Exception
  * @throws \Deployer\Exception\RunException
  * @throws \Deployer\Exception\TimeoutException
  */
-function listFeatureInstances(): array {
+function listFeatureInstances(): array
+{
     if (isUrlShortener()) {
-        $path = get('deploy_path') . '/' . get('feature_url_shortener_path');
+        $path = get('deploy_path').'/'.get('feature_url_shortener_path');
     } else {
         $path = get('deploy_path');
     }
@@ -76,5 +86,6 @@ function listFeatureInstances(): array {
     //  > directory 1674227229 feature-start
     $directoryStats = runExtended("cd $path && stat -c '%F %Y %n ' *", real_time_output: false);
     $directoryStats = explode("\n", $directoryStats);
-    return array_map(static function($item){ return explode(" ", $item);}, $directoryStats);
+
+    return array_map(static function ($item) { return explode(' ', $item); }, $directoryStats);
 }

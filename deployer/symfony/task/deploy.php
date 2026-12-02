@@ -1,10 +1,18 @@
 <?php
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
 // Reuse https://github.com/sourcebroker/deployer-extended-symfony/blob/main/deployer/deploy/task/deploy.php
 task('deploy', [
-
     // Standard deployer task.
     'deploy:info',
 
@@ -57,7 +65,7 @@ task('deploy', [
 
     // Truncate caching tables, all cf_* tables
     // Read more on https://github.com/sourcebroker/deployer-extended-database#db-truncate
-//    'db:truncate',
+    //    'db:truncate',
 
     // Standard deployer task.
     'deploy:symlink',
@@ -78,7 +86,6 @@ task('deploy', [
 
     // Standard deployer task.
     'deploy:success',
-
 ])->desc('Deploy your Symfony5 project');
 
 after('deploy:failed', 'deploy:unlock');

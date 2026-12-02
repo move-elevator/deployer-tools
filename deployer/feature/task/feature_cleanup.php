@@ -1,15 +1,26 @@
 <?php
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
+use RuntimeException;
 use Symfony\Component\Console\Helper\Table;
 
-require_once('feature_init.php');
-require_once('feature_list.php');
-require_once('feature_stop.php');
+use function in_array;
 
-task('feature:cleanup', function () {
+require_once 'feature_init.php';
+require_once 'feature_list.php';
+require_once 'feature_stop.php';
 
+task('feature:cleanup', static function () {
     $gitBranches = listRemoteGitBranches();
     // stat's "%F" contains a space for files and symlinks ("regular file"), which would shift the
     // name out of index 2, so only directories are considered feature instances ("Verzeichnis" on
@@ -29,13 +40,13 @@ task('feature:cleanup', function () {
             // feature instance is in sync
             $comparison[] = [
                 "<fg=green>$featureName</>",
-                "<fg=green>$featureName</>"
+                "<fg=green>$featureName</>",
             ];
         } else {
             // git branch has no feature instance
             $comparison[] = [
                 "<fg=yellow>$featureName</>",
-                ""
+                '',
             ];
         }
         if (($index = array_search($featureName, $remoteInstances, false)) !== false) {
@@ -47,19 +58,18 @@ task('feature:cleanup', function () {
     foreach ($remoteInstances as $instance) {
         // git branch is gone, feature instance should be deleted
         $comparison[] = [
-            "",
-            "<fg=red>$instance</>"
+            '',
+            "<fg=red>$instance</>",
         ];
     }
     (new Table(output()))
         ->setHeaderTitle(currentHost()->getAlias())
-        ->setHeaders(["Remote Git Branch", 'Remote Feature Instance'])
+        ->setHeaders(['Remote Git Branch', 'Remote Feature Instance'])
         ->setRows($comparison)
         ->render();
 
-
     if (!empty($remoteInstances)) {
-        $force = (bool)input()->getOption('force-cleanup');
+        $force = (bool) input()->getOption('force-cleanup');
         $delete = $force || askConfirmation("Do you want to cleanup all remote feature instances which haven't an according git branch anymore? (marked as <fg=red>red</>)", false);
 
         if ($delete) {
@@ -76,9 +86,8 @@ task('feature:cleanup', function () {
             }
         }
     } else {
-        info("Everything seems in sync <fg=green>✔</>");
+        info('Everything seems in sync <fg=green>✔</>');
     }
-
 })
     ->select('type=feature-branch-deployment')
     ->desc('Compare remote git branches with remote feature instances and provides a cleanup for all untracked feature instances on the remote server')
@@ -100,7 +109,7 @@ function listRemoteGitBranches(): array
     }
 
     if (empty($branches)) {
-        throw new \RuntimeException('No remote git branches found via "git ls-remote --heads origin", aborting cleanup to avoid deleting every feature instance.');
+        throw new RuntimeException('No remote git branches found via "git ls-remote --heads origin", aborting cleanup to avoid deleting every feature instance.');
     }
 
     return $branches;

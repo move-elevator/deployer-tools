@@ -2,12 +2,23 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace MoveElevator\DeployerTools\Utility;
 
-use function Deployer\askHiddenResponse;
-use function Deployer\get;
-use function Deployer\has;
-use function Deployer\set;
+use Exception;
+
+use function call_user_func;
+use function Deployer\{askHiddenResponse, get, has, set};
+use function function_exists;
+use function is_string;
 
 class VarUtility
 {
@@ -26,29 +37,25 @@ class VarUtility
     }
 
     /**
-     * Get the database variable by app type
-     *
-     * @param string $var
-     * @return string|bool
+     * Get the database variable by app type.
      */
     public static function getDatabaseVarByType(string $var = 'password'): string|bool
     {
         $var = ucfirst($var);
         $type = get('app_type');
-        $functionName = "\Deployer\getDatabase{$var}For" . ucfirst((string) $type);
-        require_once(__DIR__ . "/../../deployer/$type/task/deploy_database.php");
+        $functionName = "\Deployer\getDatabase{$var}For".ucfirst((string) $type);
+        require_once __DIR__."/../../deployer/$type/task/deploy_database.php";
         if (function_exists($functionName)) {
             return call_user_func($functionName);
         }
+
         return false;
     }
 
-
     /**
-     * Get the database password for the feature branch
+     * Get the database password for the feature branch.
      *
-     * @return string
-     * @throws \Exception
+     * @throws Exception
      */
     public static function getDatabasePassword(): string
     {
@@ -57,7 +64,7 @@ class VarUtility
         $databasePassword = has('database_password') ? get('database_password') : getenv('DEPLOYER_CONFIG_DATABASE_PASSWORD');
 
         if (!$databasePassword) {
-            $result = VarUtility::getDatabaseVarByType();
+            $result = self::getDatabaseVarByType();
             $databasePassword = is_string($result) ? $result : false;
         }
 
@@ -65,6 +72,7 @@ class VarUtility
             $databasePassword = askHiddenResponse("Enter the database password for $databaseUser@$databaseHost:");
             set('database_password', $databasePassword);
         }
+
         return $databasePassword;
     }
 }

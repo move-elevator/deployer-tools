@@ -2,15 +2,21 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace MoveElevator\DeployerTools\Tests\Unit\Requirements;
 
-use PHPUnit\Framework\Attributes\CoversFunction;
-use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\{CoversFunction, DataProvider};
 use PHPUnit\Framework\TestCase;
 
-use function Deployer\meetsPhpRequirement;
-use function Deployer\parseGlobalGrants;
-use function Deployer\parsePhpBytes;
+use function Deployer\{meetsPhpRequirement, parseGlobalGrants, parsePhpBytes};
 
 #[CoversFunction('Deployer\parsePhpBytes')]
 #[CoversFunction('Deployer\meetsPhpRequirement')]
@@ -76,7 +82,7 @@ final class RequirementsFunctionsTest extends TestCase
     {
         self::assertSame(
             ['ok' => true, 'missing' => []],
-            parseGlobalGrants('GRANT ALL PRIVILEGES ON *.* TO `root`@`localhost` WITH GRANT OPTION')
+            parseGlobalGrants('GRANT ALL PRIVILEGES ON *.* TO `root`@`localhost` WITH GRANT OPTION'),
         );
         self::assertSame(['ok' => true, 'missing' => []], parseGlobalGrants("GRANT USAGE ON *.* TO `u`@`%`\nGRANT ALL ON *.* TO `u`@`%`"));
     }
@@ -84,7 +90,7 @@ final class RequirementsFunctionsTest extends TestCase
     public function testParseGlobalGrantsAcceptsEveryRequiredGrant(): void
     {
         $grants = 'GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, INDEX, ALTER, CREATE TEMPORARY TABLES, LOCK TABLES, '
-            . 'EXECUTE, CREATE VIEW, SHOW VIEW, CREATE ROUTINE, ALTER ROUTINE ON *.* TO `u`@`%`';
+            .'EXECUTE, CREATE VIEW, SHOW VIEW, CREATE ROUTINE, ALTER ROUTINE ON *.* TO `u`@`%`';
 
         self::assertSame(['ok' => true, 'missing' => []], parseGlobalGrants($grants));
     }
@@ -92,7 +98,7 @@ final class RequirementsFunctionsTest extends TestCase
     public function testParseGlobalGrantsIgnoresCaseAndWindowsLineEndings(): void
     {
         $grants = "grant select, insert, update, delete, create, drop, index, alter on *.* to u\r\n"
-            . "grant create temporary tables, lock tables, execute, create view, show view, create routine, alter routine on *.* to u\r\n";
+            ."grant create temporary tables, lock tables, execute, create view, show view, create routine, alter routine on *.* to u\r\n";
 
         self::assertSame(['ok' => true, 'missing' => []], parseGlobalGrants($grants));
     }
@@ -118,7 +124,7 @@ final class RequirementsFunctionsTest extends TestCase
                     'ALTER ROUTINE',
                 ],
             ],
-            parseGlobalGrants('GRANT SELECT, INSERT ON *.* TO `u`@`%`')
+            parseGlobalGrants('GRANT SELECT, INSERT ON *.* TO `u`@`%`'),
         );
     }
 
@@ -157,7 +163,7 @@ final class RequirementsFunctionsTest extends TestCase
                 'CREATE ROUTINE',
                 'ALTER ROUTINE',
             ],
-            $result['missing']
+            $result['missing'],
         );
     }
 }

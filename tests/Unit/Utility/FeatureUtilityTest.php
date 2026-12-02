@@ -2,12 +2,23 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace MoveElevator\DeployerTools\Tests\Unit\Utility;
 
+use InvalidArgumentException;
 use MoveElevator\DeployerTools\Utility\FeatureUtility;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\{CoversClass, DataProvider};
 use PHPUnit\Framework\TestCase;
+
+use function strlen;
 
 #[CoversClass(FeatureUtility::class)]
 final class FeatureUtilityTest extends TestCase
@@ -47,7 +58,7 @@ final class FeatureUtilityTest extends TestCase
     #[DataProvider('unusableNames')]
     public function testNormalizeRejectsNamesThatWouldAddressTheBaseInstance(string $feature): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
 
         FeatureUtility::normalize($feature);
     }
@@ -74,26 +85,26 @@ final class FeatureUtilityTest extends TestCase
     {
         self::assertSame(
             'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-0b649bcb',
-            FeatureUtility::normalize(str_repeat('b', 64), true)
+            FeatureUtility::normalize(str_repeat('b', 64), true),
         );
         self::assertSame(
             'feature-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-22aaa475',
-            FeatureUtility::normalize('feature/' . str_repeat('x', 64), true)
+            FeatureUtility::normalize('feature/'.str_repeat('x', 64), true),
         );
     }
 
     public function testNormalizeKeepsTheHashStableForBranchNamesThatDifferOnlyInCase(): void
     {
         self::assertSame(
-            FeatureUtility::normalize('feature/' . str_repeat('x', 64), true),
-            FeatureUtility::normalize('FEATURE/' . str_repeat('X', 64), true)
+            FeatureUtility::normalize('feature/'.str_repeat('x', 64), true),
+            FeatureUtility::normalize('FEATURE/'.str_repeat('X', 64), true),
         );
     }
 
     public function testNormalizeNeverReturnsALongerLabelThanDnsAllows(): void
     {
         foreach ([64, 70, 120, 500] as $length) {
-            $label = FeatureUtility::normalize('feature/' . str_repeat('ab-', $length), true);
+            $label = FeatureUtility::normalize('feature/'.str_repeat('ab-', $length), true);
 
             self::assertLessThanOrEqual(63, strlen($label));
             self::assertMatchesRegularExpression('/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/', $label);
@@ -102,7 +113,7 @@ final class FeatureUtilityTest extends TestCase
 
     public function testNormalizeRejectsAHostnameLabelThatIsEmpty(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
 
         FeatureUtility::normalize('___', true);
     }

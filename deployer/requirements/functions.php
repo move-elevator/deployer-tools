@@ -2,11 +2,29 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
+use DateTimeImmutable;
 use Deployer\Exception\RunException;
+use Exception;
 use MoveElevator\DeployerTools\Utility\MysqlUtility;
 use Symfony\Component\Console\Helper\Table;
+
+use function count;
+use function in_array;
+use function is_array;
+use function is_int;
+use function is_string;
+use function sprintf;
 
 const REQUIREMENT_OK = 'OK';
 const REQUIREMENT_WARN = 'WARN';
@@ -87,7 +105,7 @@ function renderRequirementsTable(): void
             formatRequirementStatus($row['status']),
             $row['info'],
         ],
-        $rows
+        $rows,
     );
 
     $hostAlias = currentHost()->getAlias();
@@ -110,7 +128,7 @@ function renderRequirementsTable(): void
         $ok,
         $fail,
         $warn,
-        $skip
+        $skip,
     ));
 }
 
@@ -257,6 +275,7 @@ function fetchEolCycles(string $product, int $timeout = 5): ?array
  * Find the matching release cycle for a major.minor version.
  *
  * @param list<array{name: string, isEol: bool, eolFrom: ?string, isEoas: ?bool, eoasFrom: ?string, isMaintained: bool}> $cycles
+ *
  * @return array{name: string, isEol: bool, eolFrom: ?string, isEoas: ?bool, eoasFrom: ?string, isMaintained: bool}|null
  */
 function findEolCycle(array $cycles, string $majorMinor): ?array
@@ -275,7 +294,7 @@ function findEolCycle(array $cycles, string $majorMinor): ?array
  */
 function evaluateEolStatus(string $label, array $cycle, int $warnMonths): void
 {
-    $now = new \DateTimeImmutable();
+    $now = new DateTimeImmutable();
 
     if ($cycle['isEol'] ?? false) {
         $eolDate = $cycle['eolFrom'] ?? 'unknown';
@@ -288,8 +307,8 @@ function evaluateEolStatus(string $label, array $cycle, int $warnMonths): void
 
     if (null !== $eolFrom) {
         try {
-            $eolDate = new \DateTimeImmutable($eolFrom);
-        } catch (\Exception) {
+            $eolDate = new DateTimeImmutable($eolFrom);
+        } catch (Exception) {
             addRequirementRow("EOL: $label", REQUIREMENT_SKIP, "Invalid EOL date from API: $eolFrom");
 
             return;
@@ -389,7 +408,7 @@ function isServiceActive(string ...$names): ?string
 function getSharedEnvVars(): array
 {
     $envFile = get('requirements_env_file');
-    $envPath = get('deploy_path') . '/shared/' . $envFile;
+    $envPath = get('deploy_path').'/shared/'.$envFile;
 
     if (!test("[ -f $envPath ]")) {
         return [];
@@ -478,17 +497,17 @@ function resolveDatabaseCredentials(): ?array
 
             if ('' !== $databaseUrl) {
                 if ('' === $user) {
-                    $parsed = parse_url($databaseUrl, PHP_URL_USER);
+                    $parsed = parse_url($databaseUrl, \PHP_URL_USER);
                     $user = is_string($parsed) ? urldecode($parsed) : '';
                 }
 
                 if ('' === $password) {
-                    $parsed = parse_url($databaseUrl, PHP_URL_PASS);
+                    $parsed = parse_url($databaseUrl, \PHP_URL_PASS);
                     $password = is_string($parsed) ? urldecode($parsed) : '';
                 }
 
                 if ('127.0.0.1' === $host) {
-                    $parsed = parse_url($databaseUrl, PHP_URL_HOST);
+                    $parsed = parse_url($databaseUrl, \PHP_URL_HOST);
 
                     if (is_string($parsed) && '' !== $parsed) {
                         $host = $parsed;
@@ -496,7 +515,7 @@ function resolveDatabaseCredentials(): ?array
                 }
 
                 if (3306 === $port) {
-                    $parsed = parse_url($databaseUrl, PHP_URL_PORT);
+                    $parsed = parse_url($databaseUrl, \PHP_URL_PORT);
 
                     if (is_int($parsed)) {
                         $port = $parsed;
@@ -534,7 +553,7 @@ function runMysqlQuery(array $credentials, string $query): string
         $credentials['user'],
         $credentials['host'],
         $credentials['port'],
-        '--connect-timeout=5 -N -e ' . escapeshellarg($query) . ' 2>&1'
+        '--connect-timeout=5 -N -e '.escapeshellarg($query).' 2>&1',
     ), secrets: ['secret' => MysqlUtility::secret($credentials['password'])]);
 }
 
@@ -544,7 +563,7 @@ function runMysqlQuery(array $credentials, string $query): string
 function checkDiskSpaceAtPath(string $label, string $path, int $warnPercent, int $failPercent): void
 {
     try {
-        $output = trim(run('df -kP ' . escapeshellarg($path) . ' | tail -n 1'));
+        $output = trim(run('df -kP '.escapeshellarg($path).' | tail -n 1'));
     } catch (RunException) {
         addRequirementRow($label, REQUIREMENT_SKIP, "Could not read disk usage for $path");
 
@@ -577,20 +596,21 @@ function checkDiskSpaceAtPath(string $label, string $path, int $warnPercent, int
 function formatKilobytes(int $kilobytes): string
 {
     if ($kilobytes >= 1024 * 1024) {
-        return round($kilobytes / (1024 * 1024), 1) . 'G';
+        return round($kilobytes / (1024 * 1024), 1).'G';
     }
 
     if ($kilobytes >= 1024) {
-        return round($kilobytes / 1024, 1) . 'M';
+        return round($kilobytes / 1024, 1).'M';
     }
 
-    return $kilobytes . 'K';
+    return $kilobytes.'K';
 }
 
 /**
  * Parse SHOW GRANTS output and check required grants on global level (*.*).
  *
  * @param string $grantsOutput Raw output from SHOW GRANTS FOR CURRENT_USER()
+ *
  * @return array{ok: bool, missing: list<string>}
  */
 function parseGlobalGrants(string $grantsOutput): array

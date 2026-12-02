@@ -2,11 +2,23 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
 use Deployer\Exception\RunException;
 
-task('requirements:check:media_support', function (): void {
+use function in_array;
+use function is_array;
+
+task('requirements:check:media_support', static function (): void {
     if (!get('requirements_check_media_support_enabled')) {
         return;
     }
@@ -45,7 +57,7 @@ function checkGdFormatSupport(): void
         addRequirementRow(
             "GD: $label Support",
             $supported ? REQUIREMENT_OK : REQUIREMENT_WARN,
-            $supported ? 'Supported' : 'Not compiled into GD'
+            $supported ? 'Supported' : 'Not compiled into GD',
         );
     }
 }
@@ -95,11 +107,11 @@ function checkImageToolFormatSupport(): void
     }
 
     foreach ($formats as $formatKey => $label) {
-        $supported = (bool) preg_match('/^\s*' . $formatKey . '\b/mi', $formatList);
+        $supported = (bool) preg_match('/^\s*'.$formatKey.'\b/mi', $formatList);
         addRequirementRow(
             "IM/GM: $label",
             $supported ? REQUIREMENT_OK : REQUIREMENT_WARN,
-            $supported ? "Supported ($toolLabel)" : "Format not supported ($toolLabel)"
+            $supported ? "Supported ($toolLabel)" : "Format not supported ($toolLabel)",
         );
     }
 }
@@ -118,6 +130,6 @@ function checkBrotliExtension(): void
     addRequirementRow(
         'PHP ext: brotli',
         $loaded ? REQUIREMENT_OK : REQUIREMENT_WARN,
-        $loaded ? 'Loaded' : 'Not loaded'
+        $loaded ? 'Loaded' : 'Not loaded',
     );
 }

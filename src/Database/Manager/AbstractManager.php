@@ -2,23 +2,27 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace MoveElevator\DeployerTools\Database\Manager;
 
+use Exception;
 use MoveElevator\DeployerTools\Database\Exception\DatabaseException;
-use MoveElevator\DeployerTools\Utility\FeatureUtility;
-use MoveElevator\DeployerTools\Utility\MysqlUtility;
-use MoveElevator\DeployerTools\Utility\VarUtility;
+use MoveElevator\DeployerTools\Utility\{FeatureUtility, MysqlUtility, VarUtility};
 
-use function Deployer\get;
-use function Deployer\run;
-use function Deployer\input;
-use function Deployer\isFeatureSubdomainMode;
-use function Deployer\runExtended;
-use function Deployer\test;
+use function Deployer\{get, input, isFeatureSubdomainMode, runExtended};
+use function strlen;
 
 abstract class AbstractManager
 {
-    public function run(string $command, bool $useDoubleQuotes = true): string
+    final public function run(string $command, bool $useDoubleQuotes = true): string
     {
         try {
             $databaseUser = get('database_user');
@@ -32,17 +36,15 @@ abstract class AbstractManager
             }
 
             return runExtended(MysqlUtility::command(get('mysql'), $databaseUser, $databaseHost, (int) $databasePort, "-e {$quote}$command{$quote}"), null, null, MysqlUtility::secret($databasePassword), real_time_output: false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             throw DatabaseException::connectionFailed($e->getMessage(), $e);
         }
     }
 
     /**
-     * Generate a database name
-     * @param ?string $feature
-     * @return string
+     * Generate a database name.
      */
-    public function getDatabaseName(?string $feature = null): string
+    final public function getDatabaseName(?string $feature = null): string
     {
         // both parts are normalized separately, so the "--" separator survives
         $project = FeatureUtility::normalize((string) get('project'));
@@ -58,11 +60,10 @@ abstract class AbstractManager
             return substr($feature, 0, 63);
         }
 
-        return substr($project, 0, $projectBudget) . $separator . $feature;
+        return substr($project, 0, $projectBudget).$separator.$feature;
     }
 
-
-    public function getFeatureName(?string $feature = null): string
+    final public function getFeatureName(?string $feature = null): string
     {
         // only null and blank count as absent, "0" is a valid instance name
         if (null === $feature || '' === trim($feature)) {

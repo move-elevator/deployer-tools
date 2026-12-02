@@ -2,11 +2,22 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
 use Deployer\Exception\RunException;
 
-task('requirements:check:disk_space', function (): void {
+use function in_array;
+
+task('requirements:check:disk_space', static function (): void {
     if (!get('requirements_check_disk_space_enabled')) {
         return;
     }
@@ -28,7 +39,7 @@ task('requirements:check:disk_space', function (): void {
         addRequirementRow(
             'Disk space: database',
             REQUIREMENT_SKIP,
-            "Database host ({$credentials['host']}) not reachable from the deploy target"
+            "Database host ({$credentials['host']}) not reachable from the deploy target",
         );
 
         return;

@@ -2,11 +2,22 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
 use Deployer\Exception\RunException;
 
-task('requirements:check:php_extensions', function (): void {
+use function in_array;
+
+task('requirements:check:php_extensions', static function (): void {
     if (!get('requirements_check_php_extensions_enabled')) {
         return;
     }

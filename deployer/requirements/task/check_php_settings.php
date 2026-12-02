@@ -2,11 +2,23 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
 use Deployer\Exception\RunException;
 
-task('requirements:check:php_settings', function (): void {
+use function in_array;
+use function sprintf;
+
+task('requirements:check:php_settings', static function (): void {
     if (!get('requirements_check_php_settings_enabled')) {
         return;
     }
@@ -26,7 +38,7 @@ task('requirements:check:php_settings', function (): void {
         try {
             $actual = trim(run(sprintf(
                 "php -r \"echo ini_get('%s');\" 2>/dev/null",
-                $setting
+                $setting,
             )));
         } catch (RunException) {
             addRequirementRow("PHP: $setting", REQUIREMENT_SKIP, 'Could not read setting');
@@ -34,7 +46,7 @@ task('requirements:check:php_settings', function (): void {
             continue;
         }
 
-        if ($actual === '') {
+        if ('' === $actual) {
             addRequirementRow("PHP: $setting", REQUIREMENT_WARN, "Not set (expected: $expected)");
 
             continue;
@@ -49,7 +61,7 @@ task('requirements:check:php_settings', function (): void {
         addRequirementRow(
             "PHP: $setting",
             $meets ? REQUIREMENT_OK : REQUIREMENT_FAIL,
-            $info
+            $info,
         );
     }
 })->hidden();

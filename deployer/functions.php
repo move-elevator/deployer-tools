@@ -1,33 +1,38 @@
 <?php
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
 use Deployer\Exception\RunException;
+use InvalidArgumentException;
 use MoveElevator\DeployerTools\Utility\FeatureUtility;
+use RuntimeException;
 use Symfony\Component\Console\Output\OutputInterface;
 
-/**
- * @param $message
- * @return void
- */
+use function in_array;
+use function sprintf;
+use function strlen;
+
 function debug($message): void
 {
     if (isVerbose() && !empty($message)) {
-        writeln("<fg=yellow;options=bold>debug</> " . parse($message));
+        writeln('<fg=yellow;options=bold>debug</> '.parse($message));
     }
 }
 
-/**
- * @return bool
- */
 function isVerbose(): bool
 {
     return in_array(output()->getVerbosity(), [OutputInterface::VERBOSITY_VERBOSE, OutputInterface::VERBOSITY_VERY_VERBOSE, OutputInterface::VERBOSITY_DEBUG], true);
 }
 
-/**
- * @return void
- */
 function checkVerbosity(): void
 {
     if (!empty(getenv('DEPLOYER_CONFIG_VERBOSE'))) {
@@ -43,8 +48,6 @@ function checkVerbosity(): void
  * Only null and blank strings qualify — empty() would also swallow the perfectly
  * valid feature name "0". The option itself only exists once the feature recipe
  * is loaded, hence hasOption().
- *
- * @return bool
  */
 function featureRequested(): bool
 {
@@ -53,7 +56,7 @@ function featureRequested(): bool
     }
     $feature = input()->getOption('feature');
 
-    return null !== $feature && '' !== trim((string)$feature);
+    return null !== $feature && '' !== trim((string) $feature);
 }
 
 /**
@@ -63,14 +66,11 @@ function featureRequested(): bool
  * Branch names may carry path separators ("feature/ABC-12"), which would otherwise
  * nest the instance directory and break listing, cleanup and deletion. Identifiers
  * that already consist of allowed characters only are returned unchanged.
- *
- * @param ?string $feature
- * @return string
  */
 function getFeatureName(?string $feature = null): string
 {
     if (null === $feature || '' === trim($feature)) {
-        $feature = featureRequested() ? (string)input()->getOption('feature') : '';
+        $feature = featureRequested() ? (string) input()->getOption('feature') : '';
     }
 
     return FeatureUtility::normalize($feature, isFeatureSubdomainMode());
@@ -80,8 +80,6 @@ function getFeatureName(?string $feature = null): string
  * Whether feature instances get their own subdomain instead of a subpath, as configured via
  * feature_url_pattern (e.g. "https://<feature>.stage.example.com/"). A blank/unset value
  * keeps the existing subpath behaviour untouched.
- *
- * @return bool
  */
 function isFeatureSubdomainMode(): bool
 {
@@ -97,40 +95,40 @@ function isFeatureSubdomainMode(): bool
  * substituted with whichever instance is *currently* initialized - wrong for every other
  * instance's url, e.g. in feature:list or the feature index page.
  *
- * @throws \InvalidArgumentException if the pattern has no "<feature>" placeholder in its
- *                                   hostname, still contains "{{feature}}", or does not
- *                                   resolve to a valid url with a hostname short enough for
- *                                   every label
+ * @throws InvalidArgumentException if the pattern has no "<feature>" placeholder in its
+ *                                  hostname, still contains "{{feature}}", or does not
+ *                                  resolve to a valid url with a hostname short enough for
+ *                                  every label
  */
 function getFeatureSubdomainUrl(string $feature): string
 {
     $pattern = trim((string) get('feature_url_pattern'));
 
     if (str_contains($pattern, '{{feature}}')) {
-        throw new \InvalidArgumentException('feature_url_pattern must not contain "{{feature}}", Deployer resolves "{{...}}" placeholders before the pattern is read here. Use "<feature>" instead.');
+        throw new InvalidArgumentException('feature_url_pattern must not contain "{{feature}}", Deployer resolves "{{...}}" placeholders before the pattern is read here. Use "<feature>" instead.');
     }
 
     // the placeholder must sit in the hostname, not merely anywhere in the pattern - a pattern
     // like "https://stage.example.com/<feature>/" would otherwise pass, but every instance
     // would share the same host and only differ by path, which is not subdomain mode at all
-    $patternHost = parse_url($pattern, PHP_URL_HOST);
+    $patternHost = parse_url($pattern, \PHP_URL_HOST);
     if (empty($patternHost) || !str_contains($patternHost, '<feature>')) {
-        throw new \InvalidArgumentException('feature_url_pattern must contain a "<feature>" placeholder in the hostname, e.g. "https://<feature>.stage.example.com/".');
+        throw new InvalidArgumentException('feature_url_pattern must contain a "<feature>" placeholder in the hostname, e.g. "https://<feature>.stage.example.com/".');
     }
 
     $url = str_replace('<feature>', $feature, $pattern);
-    $host = parse_url($url, PHP_URL_HOST);
+    $host = parse_url($url, \PHP_URL_HOST);
 
     if (empty($host)) {
-        throw new \InvalidArgumentException("feature_url_pattern \"$pattern\" does not resolve to a valid url (missing host): \"$url\".");
+        throw new InvalidArgumentException("feature_url_pattern \"$pattern\" does not resolve to a valid url (missing host): \"$url\".");
     }
     foreach (explode('.', $host) as $label) {
         if (strlen($label) > 63) {
-            throw new \InvalidArgumentException("feature_url_pattern \"$pattern\" resolves to a hostname label longer than 63 characters: \"$label\".");
+            throw new InvalidArgumentException("feature_url_pattern \"$pattern\" resolves to a hostname label longer than 63 characters: \"$label\".");
         }
     }
 
-    return rtrim($url, '/') . '/';
+    return rtrim($url, '/').'/';
 }
 
 /**
@@ -140,10 +138,10 @@ function getFeatureSubdomainUrl(string $feature): string
  * e.g.
  * DEPLOYER_CONFIG_DATABASE_PASSWORD => database_password
  *
- * @return void
  * @throws \Deployer\Exception\Exception
  */
-function prepareDeployerConfiguration(): void {
+function prepareDeployerConfiguration(): void
+{
     $environmentVariables = getenv();
 
     debug('Extending deployer configuration with environment variables');
@@ -160,11 +158,8 @@ function prepareDeployerConfiguration(): void {
 }
 
 /**
- * Check if a subcommand is available, e.g. "php bin/console", "ckeditor:install"
+ * Check if a subcommand is available, e.g. "php bin/console", "ckeditor:install".
  *
- * @param string $command
- * @param string $subcommand
- * @return bool
  * @throws \Deployer\Exception\Exception
  * @throws \Deployer\Exception\RunException
  * @throws \Deployer\Exception\TimeoutException
@@ -175,11 +170,12 @@ function commandSupportSubcommand(string $command, string $subcommand): bool
     if (empty($check)) {
         return false;
     }
+
     return str_contains($check, $subcommand);
 }
 
 /**
- * Check if command exists locally
+ * Check if command exists locally.
  *
  * @throws RunException
  */
@@ -195,7 +191,7 @@ function commandExistLocally(string $command): bool
  */
 function isExecutableLocally(string $path): bool
 {
-    return testLocally('[ -x ' . escapeshellarg($path) . ' ]');
+    return testLocally('[ -x '.escapeshellarg($path).' ]');
 }
 
 /**
@@ -239,18 +235,18 @@ function syncToolAvailableLocally(string $binary): bool
  * throws. Used by the dev:* tasks, which have no "disabled" concept and must hard-fail
  * rather than silently skip when the tool is missing.
  *
- * @throws \RuntimeException if db_sync_tool was disabled or is not available locally
+ * @throws RuntimeException if db_sync_tool was disabled or is not available locally
  */
 function requireSyncTool(string $action): string
 {
     $dbSyncTool = get('db_sync_tool');
 
     if (false === $dbSyncTool) {
-        throw new \RuntimeException("db_sync_tool was disabled, cannot $action.");
+        throw new RuntimeException("db_sync_tool was disabled, cannot $action.");
     }
 
     if (!syncToolAvailableLocally($dbSyncTool)) {
-        throw new \RuntimeException("Sync tool \"$dbSyncTool\" not available locally.");
+        throw new RuntimeException("Sync tool \"$dbSyncTool\" not available locally.");
     }
 
     return $dbSyncTool;
@@ -260,12 +256,13 @@ function requireSyncTool(string $action): string
  * Upload generated content (it may hold credentials) through a private temporary file outside the project.
  *
  * @param int $mode mode of the uploaded file on the host, rsync would otherwise carry the 0600 of the temporary file
+ *
  * @throws \Deployer\Exception\Exception
  */
-function uploadContent(string $content, string $remoteTarget, int $mode = 0600): void
+function uploadContent(string $content, string $remoteTarget, int $mode = 0o600): void
 {
     $temporaryFileName = tempnam(sys_get_temp_dir(), 'deployer-upload');
-    if ($temporaryFileName === false) {
+    if (false === $temporaryFileName) {
         throw error("Could not create a temporary file for $remoteTarget");
     }
 
@@ -285,26 +282,26 @@ function uploadContent(string $content, string $remoteTarget, int $mode = 0600):
 }
 
 /**
- * Runs a remote command with the possibility to overwrite the default command options
+ * Runs a remote command with the possibility to overwrite the default command options.
  */
 function runExtended(string $command, ?int $timeout = null, ?int $idle_timeout = null, ?string $secret = null, ?array $env = null, ?bool $real_time_output = null, ?bool $no_throw = null): string
 {
-    $secret = $secret ?? (string)get('run_secret');
+    $secret = $secret ?? (string) get('run_secret');
 
     return run(
         $command,
-        env: $env ?? (array)get('run_env'),
+        env: $env ?? (array) get('run_env'),
         secrets: '' !== $secret ? ['secret' => $secret] : null,
-        nothrow: $no_throw ?? (bool)get('run_no_throw'),
-        forceOutput: $real_time_output ?? (bool)get('run_real_time_output'),
-        timeout: $timeout ?? (int)get('run_timeout'),
-        idleTimeout: $idle_timeout ?? (int)get('run_idle_timeout'),
+        nothrow: $no_throw ?? (bool) get('run_no_throw'),
+        forceOutput: $real_time_output ?? (bool) get('run_real_time_output'),
+        timeout: $timeout ?? (int) get('run_timeout'),
+        idleTimeout: $idle_timeout ?? (int) get('run_idle_timeout'),
     );
 }
 
 function getRecentDatabaseCacheDumpPath(): string
 {
-    return get('dev_tr_db_dump_dir') . '/' . getRecentDatabaseCacheDumpFilename() . getDatabaseCacheDumpSuffix();
+    return get('dev_tr_db_dump_dir').'/'.getRecentDatabaseCacheDumpFilename().getDatabaseCacheDumpSuffix();
 }
 
 /**
@@ -324,7 +321,7 @@ function getRecentDatabaseCacheDumpFilename(): string
 
 function recentDatabaseCacheDumpExists(): bool
 {
-    return test('[ -f ' . getRecentDatabaseCacheDumpPath() . ' ]');
+    return test('[ -f '.getRecentDatabaseCacheDumpPath().' ]');
 }
 
 function cleanUpDatabaseCacheDumps(int $days = 7): void
@@ -357,7 +354,7 @@ function applyDeployPermissions(): void
     $modeWritableDirs = has('writable_chmod_mode_writable_dirs') ? get('writable_chmod_mode_writable_dirs') : '2775';
 
     // Ensure var/cache exists before any cache operation
-    runExtended("cd {{ release_path }} && mkdir -p var/cache");
+    runExtended('cd {{ release_path }} && mkdir -p var/cache');
 
     // Set SGID + writable permissions on var directories
     runExtended("cd {{ release_path }} && chmod $modeWritableDirs var var/cache");
@@ -370,7 +367,7 @@ function applyDeployPermissions(): void
 
     // var/cache directories need recursive SGID+writable permissions; files need group-writable
     runExtended("cd {{ release_path }} && find var/cache -type d -exec chmod $modeWritableDirs {} +");
-    runExtended("cd {{ release_path }} && find var/cache -type f -exec chmod 664 {} +");
+    runExtended('cd {{ release_path }} && find var/cache -type f -exec chmod 664 {} +');
 
     // Restore writable permissions on release-path-only writable dirs (not shared, not var)
     $sharedDirs = has('shared_dirs') ? get('shared_dirs') : [];

@@ -1,9 +1,22 @@
 <?php
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
-require_once('feature_init.php');
+use RuntimeException;
+use Throwable;
 
+use function sprintf;
+
+require_once 'feature_init.php';
 
 /**
  * Verifies that the database host is reachable from the remote server before syncing.
@@ -33,27 +46,26 @@ function waitForDatabaseHost(): void
             $check = sprintf(
                 'echo @fsockopen("%s", %d, $errno, $errstr, 5) ? "1" : "";',
                 $hostname,
-                $port
+                $port,
             );
-            $result = run("php -r " . escapeshellarg($check));
+            $result = run('php -r '.escapeshellarg($check));
             if ('1' === trim($result)) {
                 info("Database host {$hostname}:{$port} is reachable.");
                 resolveDatabaseHostToIp($hostname);
+
                 return;
             }
-        } catch (\Throwable $e) {
-            debug("Pre-sync connectivity check failed: " . $e->getMessage());
+        } catch (Throwable $e) {
+            debug('Pre-sync connectivity check failed: '.$e->getMessage());
         }
 
         if ($maxRetries > 1) {
             sleep($waitingTime);
         }
-        $maxRetries--;
+        --$maxRetries;
     }
 
-    throw new \RuntimeException(
-        "Database host {$hostname}:{$port} is not reachable before sync after all attempts."
-    );
+    throw new RuntimeException("Database host {$hostname}:{$port} is not reachable before sync after all attempts.");
 }
 
 /**
@@ -77,20 +89,23 @@ function resolveDatabaseHostToIp(string $hostname): void
 {
     if (!get('mittwald_resolve_host_to_ip', false)) {
         debug("Hostname-to-IP resolution disabled, keeping host {$hostname} in .env.");
+
         return;
     }
 
     $resolveCmd = sprintf('echo gethostbyname("%s");', $hostname);
-    $ip = trim(run("php -r " . escapeshellarg($resolveCmd)));
+    $ip = trim(run('php -r '.escapeshellarg($resolveCmd)));
 
     if ($ip === $hostname) {
         debug("Could not resolve {$hostname} to IP, skipping .env replacement.");
+
         return;
     }
 
-    $envPath = get('deploy_path') . '/shared/.env';
+    $envPath = get('deploy_path').'/shared/.env';
     if (!test("[ -f {$envPath} ]")) {
         debug("No .env file found at {$envPath}, skipping hostname replacement.");
+
         return;
     }
 
@@ -100,9 +115,10 @@ function resolveDatabaseHostToIp(string $hostname): void
     info("Resolved database host {$hostname} to {$ip} in .env");
 }
 
-
-task('feature:wait_for_database', function () {
-    if ((has('feature_setup') && !get('feature_setup')) || !featureRequested()) return;
+task('feature:wait_for_database', static function () {
+    if ((has('feature_setup') && !get('feature_setup')) || !featureRequested()) {
+        return;
+    }
     waitForDatabaseHost();
 })
     ->select('type=feature-branch-deployment')
@@ -110,10 +126,10 @@ task('feature:wait_for_database', function () {
     ->desc('Wait for database host to be reachable')
 ;
 
-
-task('feature:sync', function () {
-
-    if ((has('feature_setup') && !get('feature_setup')) || !featureRequested()) return;
+task('feature:sync', static function () {
+    if ((has('feature_setup') && !get('feature_setup')) || !featureRequested()) {
+        return;
+    }
 
     $feature = initFeature();
     $synced = false;
@@ -133,16 +149,16 @@ task('feature:sync', function () {
             // php-sync-tool has file sync integrated, no separate file_sync_tool call needed
             $withFiles = $isPhpSyncTool && false !== get('file_sync_tool') ? '--with-files' : '';
             $filesTarget = '' !== $withFiles && null !== get('feature_sync_target_path_files')
-                ? '--files-target ' . escapeshellarg(get('feature_sync_target_path_files'))
+                ? '--files-target '.escapeshellarg(get('feature_sync_target_path_files'))
                 : '';
             info('Synching database');
-            runLocally(escapeshellarg($dbSyncTool) . " -f {{feature_sync_config}} --target-path {{feature_sync_target_path}} $filesTarget $useRsync $withFiles -y $optionalVerbose");
+            runLocally(escapeshellarg($dbSyncTool)." -f {{feature_sync_config}} --target-path {{feature_sync_target_path}} $filesTarget $useRsync $withFiles -y $optionalVerbose");
             $synced = true;
         } else {
             debug("Skipping database sync, command \”$dbSyncTool\” not available");
         }
     } else {
-        debug("Skipping database sync, db_sync_tool was disabled");
+        debug('Skipping database sync, db_sync_tool was disabled');
     }
 
     /*
@@ -150,8 +166,8 @@ task('feature:sync', function () {
      * https://github.com/jackd248/file-sync-tool
      */
     if (!$isPhpSyncTool) {
-        if (get('file_sync_tool') !== false) {
-            if (commandExistLocally("{{file_sync_tool}}")) {
+        if (false !== get('file_sync_tool')) {
+            if (commandExistLocally('{{file_sync_tool}}')) {
                 info('Synching files');
                 runLocally("{{file_sync_tool}} -f {{feature_sync_config}} --files-target {{feature_sync_target_path_files}} $optionalVerbose");
                 $synced = true;
@@ -159,11 +175,13 @@ task('feature:sync', function () {
                 debug("Skipping file sync, command \”{{file_sync_tool}}\” not available");
             }
         } else {
-            debug("Skipping file sync, file_sync_tool was disabled");
+            debug('Skipping file sync, file_sync_tool was disabled');
         }
     }
 
-    if ($synced) info("feature branch <fg=magenta;options=bold>$feature</> was successfully synced");
+    if ($synced) {
+        info("feature branch <fg=magenta;options=bold>$feature</> was successfully synced");
+    }
 })
     ->select('type=feature-branch-deployment')
     ->desc('Sync a feature branch')
