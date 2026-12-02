@@ -2,9 +2,22 @@ parameters:
 	level: 5
 	paths:
 		- src
+		- deployer
 	bootstrapFiles:
 		- vendor/deployer/deployer/src/functions.php
 		- deployer/functions.php
 	excludePaths:
 		analyseAndScan:
 			- src/Database/Manager/MittwaldApi.php
+	ignoreErrors:
+		# Deployer finds its own recipes through the include path
+		-
+			identifier: require.fileNotFound
+			paths:
+				- deployer/rsync/config/set.php
+				- deployer/typo3/config/set.php
+		-
+			identifier: requireOnce.fileNotFound
+			paths:
+				- deployer/symfony/Loader.php
+				- deployer/typo3/Loader.php

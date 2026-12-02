@@ -40,7 +40,7 @@ function guessNextMinorVersion(): string|bool
 function getSubTask(string $task): array
 {
     $task = Deployer::get()->tasks->get($task);
-    if ($task && $task->isEnabled()) {
+    if ($task->isEnabled()) {
         if ($task instanceof GroupTask) {
             $subTasks = [];
             foreach ($task->getGroup() as $subtask) {
