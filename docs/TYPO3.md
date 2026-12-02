@@ -65,6 +65,9 @@ Clearing and warming the cache in one combined task
 dep deploy:cache:clear_and_warmup
 ```
 
+### Rollback
+`dep rollback` runs this combined task afterwards, so the caches are flushed and warmed up.
+
 ### Updating the database
 
 ```bash

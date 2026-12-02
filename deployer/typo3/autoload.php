@@ -22,3 +22,5 @@ require_once($vendorRoot . '/vendor/move-elevator/deployer-tools/deployer/typo3/
 require_once($vendorRoot . '/vendor/move-elevator/deployer-tools/deployer/typo3/task/deploy_setup.php');
 require_once($vendorRoot . '/vendor/move-elevator/deployer-tools/deployer/typo3/task/cache_warmup.php');
 require_once($vendorRoot . '/vendor/move-elevator/deployer-tools/deployer/typo3/task/feature_scheduler.php');
+require_once($vendorRoot . '/vendor/move-elevator/deployer-tools/deployer/typo3/task/feature_sync_standalone.php');
+require_once($vendorRoot . '/vendor/move-elevator/deployer-tools/deployer/typo3/task/rollback.php');
