@@ -33,8 +33,12 @@ The focus relies on reusable concluded tasks and the possibility to combine mult
 [![Packagist Downloads](https://img.shields.io/packagist/dt/move-elevator/deployer-tools?color=brightgreen)](https://packagist.org/packages/move-elevator/deployer-tools)
 
 ```bash
-composer require move-elevator/deployer-tools
+composer require --dev move-elevator/deployer-tools
 ```
+
+Deployer only runs the deployment, so it belongs in `require-dev`, where `composer install --no-dev` skips it. Projects that installed the package without `--dev` run the same command, Composer then moves the entry from `require` to `require-dev`. Do the same for direct requirements of `deployer/deployer` or `sourcebroker/*` packages.
+
+This matters for TYPO3 projects, where Deployer and the application share one `vendor/`. Until the deployment builds a separate `--no-dev` payload ([#106](https://github.com/move-elevator/deployer-tools/issues/106)), the deploy job still needs the dev dependencies, because they include Deployer.
 
 Now you can adjust the `deploy.php` with the following features:
 
