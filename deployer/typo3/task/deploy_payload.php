@@ -23,7 +23,7 @@ task('deploy:payload', function (): void {
 
     $excludes = implode(' ', array_map(
         static fn (string $pattern): string => '--exclude=' . escapeshellarg($pattern),
-        array_merge(get('rsync_default_excludes'), ['/vendor/', "/$payload"])
+        array_merge(array_map('Deployer\\parse', get('rsync')['exclude']), ['/vendor/', "/$payload"])
     ));
 
     runLocally("mkdir -p '$payload'");
