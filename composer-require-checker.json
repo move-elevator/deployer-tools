@@ -32,6 +32,7 @@
 		"set",
 		"task",
 		"test",
+		"testLocally",
 		"uploadTemplate",
 		"GuzzleHttp\\Exception\\GuzzleException",
 		"Mittwald\\ApiClient\\Error\\UnexpectedResponseException",
