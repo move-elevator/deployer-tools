@@ -49,8 +49,8 @@ class Simple extends AbstractManager implements ManagerInterface
         debug('Deleting database');
         $this->ensureDatabasePoolExists();
         $this->initDatabaseConfiguration(feature: $feature);
+        $this->dropTables($this->getDatabaseName($feature));
         $this->assignmentManager->removeAssignment($this->getFeatureName($feature));
-        $this->run($this->generateDropTablesQuery($this->getDatabaseName($feature)));
     }
 
     public function exists(?string $feature = null): bool
@@ -151,17 +151,22 @@ class Simple extends AbstractManager implements ManagerInterface
     }
 
 
-    private function generateDropTablesQuery(string $database): string
+    private function dropTables(string $database): void
     {
-        return preg_replace('/\s*\R\s*/', ' ', trim(sprintf(<<<'EOT'
-        SET FOREIGN_KEY_CHECKS = 0;
-        SET GROUP_CONCAT_MAX_LEN = 32768;
+        $result = $this->run(sprintf("SELECT table_name FROM information_schema.tables WHERE table_schema = '%s';", $database));
+        $lines = array_values(array_filter(array_map('trim', explode("\n", $result)), static fn (string $line): bool => '' !== $line));
+        // the first line is the column header
+        $tables = array_slice($lines, 1);
 
-        SELECT concat('DROP TABLE IF EXISTS `', table_name, '`;')
-        FROM information_schema.tables
-        WHERE table_schema = '%s';
+        if ([] === $tables) {
+            return;
+        }
 
-        SET FOREIGN_KEY_CHECKS = 1;
-        EOT, $database)));
+        // the client connects without a default database, so every table is qualified
+        $quote = static fn (string $name): string => '`' . str_replace('`', '``', $name) . '`';
+        $quotedTables = implode(', ', array_map(static fn (string $table): string => $quote($database) . '.' . $quote($table), $tables));
+        $statement = "SET FOREIGN_KEY_CHECKS = 0; DROP TABLE IF EXISTS {$quotedTables};";
+        // single quotes keep the shell from executing the backticks, a quote inside a name has to be escaped for them
+        $this->run(str_replace("'", "'\\''", $statement), useDoubleQuotes: false);
     }
 }

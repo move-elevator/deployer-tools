@@ -56,6 +56,8 @@ set('database_pool', [
 ]);
 ```
 
+When an instance is deleted, all tables of its database are dropped before the database is returned to the pool. The database user of each pool entry therefore needs the `DROP` privilege on its database.
+
 ### Feature index
 
 When `feature:index` runs with this manager type, the feature branch overview page (see [FEATURE.md](FEATURE.md)) shows how many pool databases are still free, e.g. "3/10 databases free", read live from the same `database_assignments.json` the deploy tasks maintain.
