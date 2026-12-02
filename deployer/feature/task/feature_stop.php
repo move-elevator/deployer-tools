@@ -34,6 +34,7 @@ task('feature:stop', function () {
 function deleteFeature(?string $feature = null, $needConfirmation = false): void
 {
     $feature = getFeatureName($feature);
+    assertFeatureInstancePath($feature);
 
     $filesRemoveCommand = "rm -rf " . get('deploy_path');
 
@@ -53,4 +54,21 @@ function deleteFeature(?string $feature = null, $needConfirmation = false): void
     runExtended($filesRemoveCommand);
 
     info("feature branch <fg=magenta;options=bold>$feature</> deleted");
+}
+
+/**
+ * deploy_path is removed recursively, so it must be exactly one instance directory below deploy_base_path.
+ *
+ * @throws \RuntimeException
+ */
+function assertFeatureInstancePath(string $feature): void
+{
+    $basePath = (string)get('deploy_base_path', '');
+    $instance = isUrlShortener() ? get('feature_url_shortener_path') . $feature : $feature;
+
+    if ('' === $feature || '' === $basePath || get('deploy_path') !== $basePath . '/' . $instance) {
+        throw new \RuntimeException(
+            "Refusing to delete \"" . get('deploy_path') . "\": it is not the instance directory of feature \"$feature\" below \"$basePath\"."
+        );
+    }
 }

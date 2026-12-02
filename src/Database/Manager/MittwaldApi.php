@@ -55,6 +55,16 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
         $characterSet = get('mittwald_database_character_set', 'utf8mb4');
         $collation = get('mittwald_database_collation', 'utf8mb4_unicode_ci');
 
+        // An aborted first deployment leaves the database behind without an instance directory,
+        // so feature:setup calls create() again. Reuse it instead of creating another one.
+        $existingDatabase = $this->getDatabaseByFeature($featureName);
+        if (null !== $existingDatabase) {
+            debug("Database '{$featureName}' already exists, reusing it");
+            $this->prepareDatabase($existingDatabase->getId(), $this->getMainUserId($existingDatabase));
+
+            return;
+        }
+
         debug("Creating database '{$featureName}' for project '{$projectId}' (MySQL {$databaseVersion}, {$characterSet}/{$collation})");
 
         try {
@@ -91,6 +101,16 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
 
         $responseBody = $response->getBody();
 
+        $this->prepareDatabase($responseBody->getId(), $responseBody->getUserId());
+    }
+
+    /**
+     * @throws GuzzleException
+     * @throws UnexpectedResponseException
+     * @throws \Exception
+     */
+    private function prepareDatabase(string $databaseId, string $userId): void
+    {
         // Mittwald database creation is asynchronous. After the API returns 201, the database
         // and user are not immediately available. Mittwald support recommends polling the MySQL
         // user status via GetMysqlUser until it reports "ready" (Mittwald Support, 03.02.2026).
@@ -101,7 +121,7 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
         // initial delay, and the immediate hostname-to-IP resolution eliminates DNS dependency
         // for all subsequent operations (template rendering, db_sync_tool, TYPO3 CLI, etc.).
         $ready = $this->checkForDatabaseReadyStatus(
-            $responseBody->getUserId(),
+            $userId,
             (int) get('mittwald_database_wait', 30),
             (int) get('mittwald_database_retries', 20),
         );
@@ -110,7 +130,7 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
         }
 
         $database = $this->getDatabase(
-            $responseBody->getId(),
+            $databaseId,
             (int) get('mittwald_database_wait', 30),
             (int) get('mittwald_database_retries', 20),
         );
@@ -134,7 +154,7 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
         $databaseHost = $this->resolveHostnameToIp($database->getHostName());
 
         $user = $this->getDatabaseUser(
-            $responseBody->getUserId(),
+            $userId,
             (int) get('mittwald_database_wait', 30),
             (int) get('mittwald_database_retries', 20),
         );
@@ -151,7 +171,9 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
         debug('Deleting database');
         $database = $this->getDatabaseByFeature($this->getFeatureName($feature));
         if (null === $database) {
-            throw new \RuntimeException('Database not found for feature: ' . $feature);
+            info("Database for feature '{$feature}' not found, nothing to delete");
+
+            return;
         }
 
         $response = $this->initClient()
@@ -239,6 +261,16 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
             }
         }
         return null;
+    }
+
+    private function getMainUserId(MySqlDatabase $database): string
+    {
+        $mainUser = $database->getMainUser();
+        if (null === $mainUser) {
+            throw new \RuntimeException("Database '{$database->getName()}' exists but reports no main user, delete it in Mittwald and retry.");
+        }
+
+        return $mainUser->getId();
     }
 
     /**
