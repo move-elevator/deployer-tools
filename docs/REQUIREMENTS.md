@@ -4,7 +4,7 @@ The requirements check validates that target servers meet the necessary prerequi
 
 ## General
 
-All checks run remotely via SSH on the deployment target. The results are displayed in a summary table with status indicators (OK, FAIL, WARN, SKIP).
+All checks run remotely via SSH on the deployment target, except the [sync tool](#sync-tool) check, which looks at the deploy machine. The results are displayed in a summary table with status indicators (OK, FAIL, WARN, SKIP).
 
 The default settings can be found within the [set.php](../deployer/requirements/config/set.php) file.
 
@@ -26,6 +26,14 @@ Verifies that required system locales are available (default: `de_DE.utf8`, `en_
 ### System packages
 
 Checks for required CLI tools: rsync, curl, ghostscript, git, gzip, mariadb-client, unzip, patch, exiftool, composer (with version validation >= 2.1.0).
+
+### Sync tool
+
+Checks that the tool for the database sync (`feature:sync`, `database:backup`, `dev:*`) is available. This is the only check that does not look at the target: the sync tool runs on the deploy machine. It reports `php-sync-tool` (`vendor/bin/sync-tool`, install it with `composer require --dev konradmichalik/php-sync-tool`) or the legacy `db-sync-tool` on the `PATH`, fails if neither is available and is skipped when `db_sync_tool` is set to `false`.
+
+```php
+set('requirements_check_sync_tool_enabled', false);
+```
 
 ### Image processing
 

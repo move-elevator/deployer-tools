@@ -50,6 +50,7 @@ require_once(__DIR__ . '/deployer/requirements/config/set.php');
 require_once(__DIR__ . '/deployer/requirements/task/requirements.php');
 require_once(__DIR__ . '/deployer/requirements/task/check_locales.php');
 require_once(__DIR__ . '/deployer/requirements/task/check_packages.php');
+require_once(__DIR__ . '/deployer/requirements/task/check_sync_tool.php');
 require_once(__DIR__ . '/deployer/requirements/task/check_image_processing.php');
 require_once(__DIR__ . '/deployer/requirements/task/check_media_support.php');
 require_once(__DIR__ . '/deployer/requirements/task/check_php_extensions.php');

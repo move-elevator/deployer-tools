@@ -10,6 +10,7 @@ set('requirements_rows', []);
 // Enable/disable per check category
 set('requirements_check_locales_enabled', true);
 set('requirements_check_packages_enabled', true);
+set('requirements_check_sync_tool_enabled', true);
 set('requirements_check_image_processing_enabled', true);
 set('requirements_check_media_support_enabled', true);
 set('requirements_check_php_extensions_enabled', true);

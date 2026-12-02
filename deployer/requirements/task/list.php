@@ -96,6 +96,13 @@ task('requirements:list', function (): void {
         writeln('  ' . implode(', ', $packageNames));
     }
 
+    // Sync Tool
+    if (get('requirements_check_sync_tool_enabled')) {
+        writeln('');
+        writeln('<fg=yellow;options=bold>Sync Tool (deploy machine)</>');
+        writeln('  php-sync-tool (vendor/bin/sync-tool) or the legacy db-sync-tool');
+    }
+
     // Locales
     if (get('requirements_check_locales_enabled')) {
         writeln('');
