@@ -16,4 +16,6 @@ set('deploy_dev_packages_mode', 'warn');
 | `fail` | Aborts the deployment, `deploy:failed` then releases the lock via `deploy:unlock` |
 | `ignore` | Skips the check |
 
+With the TYPO3 [payload](TYPO3.md#payload-without-dev-packages) enabled, `{{rsync_src}}` is the payload, so the check runs against it.
+
 A missing `installed.json` (visible with `-v`), unreadable JSON or a file without `dev-package-names` (Composer 1) skips the check silently. An unknown mode aborts the deployment. The check runs per host, so `deploy_dev_packages_mode` and `rsync_src` can differ between hosts.

@@ -48,6 +48,14 @@ set('writable_dirs',  [
 
 set('composer_options', '--verbose --prefer-dist --no-progress --no-interaction --no-dev --optimize-autoloader --no-scripts');
 
+// Opt-in: transfer a copy of the application with a --no-dev vendor/ instead of the workspace.
+// Deployer keeps running from the workspace vendor/, which still has the dev packages.
+set('deploy_payload', false);
+// per host, so hosts of one run cannot overwrite each other's payload
+set('payload_path', '.build/payload/{{alias}}');
+set('payload_composer_options', '--prefer-dist --no-progress --no-interaction --no-dev --optimize-autoloader --no-scripts');
+set('rsync_src', fn () => get('deploy_payload') ? '{{payload_path}}' : './{{app_path}}');
+
 set('run_real_time_output', true);
 
 // Look on https://github.com/sourcebroker/deployer-extended#buffer-start for docs
@@ -70,6 +78,9 @@ set('buffer_config', function () {
  */
 set('rsync_default_excludes', [
     '.Build',
+    // .build/ holds the payload, .composer-cache/ is restored by the CI deploy jobs
+    '/.build',
+    '/.composer-cache',
     '.git',
     '.gitlab',
     '.ddev',
