@@ -58,9 +58,9 @@ A small PHPUnit suite in `tests/Unit` covers the pure functions: `FeatureUtility
 ## Code style and static analysis
 
 - PHP CS Fixer (`.php-cs-fixer.php`): `@PSR12`, short array syntax, trailing commas in multiline, Yoda style.
-- PHPStan level 5. `src/Database/Manager/MittwaldApi.php` is excluded because it needs the optional `mittwald/api-client`.
+- PHPStan level 5 on `src/` and `deployer/`. `src/Database/Manager/MittwaldApi.php` is excluded because it needs the optional `mittwald/api-client`.
 - Rector via `eliashaeussler/rector-config`, PHP 8.1 target.
-- All three tools are scoped to `src/`. The `deployer/` recipe scripts are not analysed.
+- PHP CS Fixer and Rector are scoped to `src/`, the `deployer/` recipe scripts are only analysed by PHPStan.
 - EditorConfig is enforced through `ec` (`.editorconfig`).
 
 CI (`.github/workflows/cgl.yml`) calls a shared reusable workflow on every branch push with PHP 8.3 for lint and static analysis. `release.yml` runs a shared release workflow on tag push.

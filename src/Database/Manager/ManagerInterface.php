@@ -10,4 +10,5 @@ interface ManagerInterface
     public function create(): void;
     public function delete(string $feature): void;
     public function exists(?string $feature = null): bool;
+    public function getDatabaseName(?string $feature = null): string;
 }

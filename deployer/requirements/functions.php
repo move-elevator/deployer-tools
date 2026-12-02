@@ -255,7 +255,7 @@ function fetchEolCycles(string $product, int $timeout = 5): ?array
 /**
  * Find the matching release cycle for a major.minor version.
  *
- * @param list<array{name: string}> $cycles
+ * @param list<array{name: string, isEol: bool, eolFrom: ?string, isEoas: ?bool, eoasFrom: ?string, isMaintained: bool}> $cycles
  * @return array{name: string, isEol: bool, eolFrom: ?string, isEoas: ?bool, eoasFrom: ?string, isMaintained: bool}|null
  */
 function findEolCycle(array $cycles, string $majorMinor): ?array

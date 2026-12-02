@@ -56,7 +56,9 @@ task('debug:log:app', function () {
     /*
      * Detail
      */
-    ask('Do you want to inspect one of the log entries?', true);
+    if (!askConfirmation('Do you want to inspect one of the log entries?', true)) {
+        return;
+    }
     $logEntry = askChoice('Please select a log file entry to inspect', array_map(function ($ar) {
         return "(" . $ar[0] . ") " . $ar[1] . " [" . $ar[2] . "]";
     }, $log), count($log) - 1);
