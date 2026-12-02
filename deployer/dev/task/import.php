@@ -13,4 +13,4 @@ task('dev:import', function () {
     $dbSyncToolConfigPath = get('dev_db_sync_tool_config_path');
     runLocally(escapeshellarg($dbSyncTool) . " -f $dbSyncToolConfigPath/$dbSyncToolSync -y -i $dbDumpDir/$dbDumpFilename.sql", forceOutput: true);
 })
-    ->desc('Sync database with drush');
+    ->desc('Import a database dump with db-sync-tool');

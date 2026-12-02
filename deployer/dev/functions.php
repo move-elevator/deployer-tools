@@ -64,12 +64,17 @@ function checkStepIsEnabled(string $step): bool
     return true;
 }
 
-function commit(string $message, array $files = []): void
+function commit(string $message, array $files): void
 {
-    $index = '.';
-    if (!empty($files)) {
-        $index = implode(' ', $files);
+    // git add fails for a file that is missing or ignored, like the lock file of a project that does not track it
+    $files = array_filter($files, static fn (string $file): bool => testLocally('[ -e ' . escapeshellarg($file) . ' ]') && !testLocally('git check-ignore -q ' . escapeshellarg($file)));
+    if (empty($files)) {
+        warning("Nothing to commit for \"$message\", none of the files exists or is tracked");
+        return;
     }
-    runLocally("git add $index");
-    runLocally("git commit " . get('dev_git_commit_options') . " -m \"$message\"");
+
+    $paths = implode(' ', array_map('escapeshellarg', $files));
+    runLocally("git add $paths");
+    // the paths keep everything else that is already staged out of the commit
+    runLocally("git commit " . get('dev_git_commit_options') . " -m \"$message\" -- $paths");
 }
