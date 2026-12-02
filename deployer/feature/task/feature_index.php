@@ -110,19 +110,5 @@ function restrictIndexConfigPermissions(string $configPath, bool $containsCreden
  */
 function uploadIndexConfig(array $config, string $remoteTarget): void
 {
-    // unique temp file outside the project, it holds credentials and hosts may be deployed in parallel
-    $temporaryFileName = tempnam(sys_get_temp_dir(), 'deployer-index-config');
-    if ($temporaryFileName === false) {
-        throw error('Could not create a temporary file for the index config');
-    }
-    try {
-        // an incomplete file would replace the working config on the host
-        $content = "<?php\n\nreturn " . var_export($config, true) . ";\n";
-        if (file_put_contents($temporaryFileName, $content) !== strlen($content)) {
-            throw error("Could not write the index config to $temporaryFileName");
-        }
-        upload($temporaryFileName, $remoteTarget);
-    } finally {
-        unlink($temporaryFileName);
-    }
+    uploadContent("<?php\n\nreturn " . var_export($config, true) . ";\n", $remoteTarget);
 }

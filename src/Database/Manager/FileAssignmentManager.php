@@ -6,7 +6,7 @@ namespace MoveElevator\DeployerTools\Database\Manager;
 
 use function Deployer\get;
 use function Deployer\test;
-use function Deployer\upload;
+use function Deployer\uploadContent;
 use function Deployer\runExtended;
 
 class FileAssignmentManager
@@ -43,10 +43,8 @@ class FileAssignmentManager
 
         runExtended('mkdir -p ' . dirname($this->filePath));
 
-        $tempFile = '.deployer.database_assignments.tmp';
-        file_put_contents($tempFile, $content);
-        upload($tempFile, $this->filePath, ['progress_bar' => false, 'display_stats' => false]);
-        unlink($tempFile);
+        // the feature index page reads the file as the web server user
+        uploadContent($content, $this->filePath, 0644);
     }
 
     public function getAssignment(string $feature): ?string

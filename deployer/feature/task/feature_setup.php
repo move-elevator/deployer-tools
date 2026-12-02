@@ -134,16 +134,11 @@ function uploadTemplate($localTemplate, $remoteTarget, $arguments): void {
         $templateContent = str_replace('{{' .$argument . '}}', (string)$replacement, $templateContent);
     }
 
-    // generate temporary local file for file upload to remote
-    $temporaryFileName = ".deployer." . preg_replace('/[^A-Za-z0-9\-]/', '', $remoteTarget) . ".tmp";
-    file_put_contents($temporaryFileName, $templateContent);
-
     $path = get('deploy_path') . $remoteTarget;
 
     // create path to template destination if not exists
     runExtended("mkdir -p " . pathinfo($path)['dirname']);
 
-    // upload template to remote
-    upload($temporaryFileName,get('deploy_path') . $remoteTarget);
-    unlink($temporaryFileName);
+    // the web server user has to read the rendered file
+    uploadContent($templateContent, $path, 0644);
 }

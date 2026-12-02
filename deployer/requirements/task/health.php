@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Deployer;
 
 use Deployer\Exception\RunException;
+use MoveElevator\DeployerTools\Utility\MysqlUtility;
 
 task('requirements:health', function (): void {
     set('requirements_rows', []);
@@ -50,17 +51,16 @@ task('requirements:health', function (): void {
 
     // Try mysqladmin ping with credentials when available
     if ($dbCredentials !== null) {
-        $pingCmd = sprintf(
-            '%s ping --silent -h %s -P %d -u %s --password=%s 2>/dev/null',
+        $pingCmd = MysqlUtility::command(
             $adminCmd,
-            escapeshellarg($dbCredentials['host']),
+            $dbCredentials['user'],
+            $dbCredentials['host'],
             $dbCredentials['port'],
-            escapeshellarg($dbCredentials['user']),
-            escapeshellarg($dbCredentials['password'])
+            'ping --silent 2>/dev/null'
         );
 
         try {
-            run($pingCmd);
+            run($pingCmd, secrets: ['secret' => MysqlUtility::secret($dbCredentials['password'])]);
             $hostInfo = $dbCredentials['host'] === '127.0.0.1' || $dbCredentials['host'] === 'localhost'
                 ? 'local'
                 : $dbCredentials['host'];
