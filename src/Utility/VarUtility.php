@@ -12,6 +12,20 @@ use function Deployer\set;
 class VarUtility
 {
     /**
+     * A value starting with "DEPLOYER_CONFIG_" names an environment variable, an unset one yields an empty string.
+     */
+    public static function resolveEnvironmentReference(string $value): string
+    {
+        if (!str_starts_with($value, 'DEPLOYER_CONFIG_')) {
+            return $value;
+        }
+
+        $environmentValue = getenv($value);
+
+        return is_string($environmentValue) ? $environmentValue : '';
+    }
+
+    /**
      * Get the database variable by app type
      *
      * @param string $var

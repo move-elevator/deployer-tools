@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Deployer;
 
 use Deployer\Exception\RunException;
+use MoveElevator\DeployerTools\Utility\VarUtility;
 
 task('requirements:check:database_grants', function (): void {
     if (!get('requirements_check_database_grants_enabled')) {
@@ -108,21 +109,21 @@ function checkSimplePoolConnectivity(): void
             continue;
         }
 
-        $host = $config['database_host'] ?? '127.0.0.1';
-        $port = (int) ($config['database_port'] ?? 3306);
-        $password = $config['database_password'];
+        $config = array_map(
+            static fn (mixed $value): mixed => is_string($value) ? VarUtility::resolveEnvironmentReference($value) : $value,
+            $config
+        );
+        $unresolvedKeys = array_keys(array_filter(array_intersect_key($config, array_flip($requiredKeys)), static fn (string $value): bool => $value === ''));
 
-        // Resolve env var references (DEPLOYER_CONFIG_* pattern)
-        if (str_starts_with($password, 'DEPLOYER_CONFIG_')) {
-            $envValue = getenv($password);
-            $password = is_string($envValue) && $envValue !== '' ? $envValue : '';
-        }
-
-        if ($password === '') {
-            addRequirementRow("Database pool: $alias", REQUIREMENT_SKIP, 'Password not resolvable');
+        if (!empty($unresolvedKeys)) {
+            addRequirementRow("Database pool: $alias", REQUIREMENT_SKIP, 'Not resolvable: ' . implode(', ', $unresolvedKeys));
 
             continue;
         }
+
+        $host = $config['database_host'] ?? '127.0.0.1';
+        $port = (int) ($config['database_port'] ?? 3306);
+        $password = $config['database_password'];
 
         try {
             run(sprintf(

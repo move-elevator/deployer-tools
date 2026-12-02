@@ -56,6 +56,8 @@ set('database_pool', [
 ]);
 ```
 
+A value starting with `DEPLOYER_CONFIG_` names an environment variable that is read when the entry is used, so passwords stay out of the configuration. A variable that is not set or empty aborts with its name.
+
 When an instance is deleted, all tables of its database are dropped before the database is returned to the pool. The database user of each pool entry therefore needs the `DROP` privilege on its database.
 
 ### Feature index
