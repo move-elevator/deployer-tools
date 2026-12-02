@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Deployer;
 
 use Deployer\Exception\RunException;
+use MoveElevator\DeployerTools\Utility\MysqlUtility;
 use MoveElevator\DeployerTools\Utility\VarUtility;
 
 task('requirements:check:database_grants', function (): void {
@@ -126,16 +127,11 @@ function checkSimplePoolConnectivity(): void
         $password = $config['database_password'];
 
         try {
-            run(sprintf(
-                '%s --connect-timeout=5 -u %s -p%s -h %s -P %d -e %s %s 2>&1',
-                escapeshellarg($mysqlBin),
-                escapeshellarg($config['database_user']),
-                "'%secret%'",
-                escapeshellarg($host),
-                $port,
-                escapeshellarg('SELECT 1'),
-                escapeshellarg($config['database_name'])
-            ), secrets: ['secret' => $password]);
+            $arguments = sprintf('--connect-timeout=5 -e %s %s 2>&1', escapeshellarg('SELECT 1'), escapeshellarg($config['database_name']));
+            run(
+                MysqlUtility::command(escapeshellarg($mysqlBin), $config['database_user'], $host, $port, $arguments),
+                secrets: ['secret' => MysqlUtility::secret($password)]
+            );
 
             addRequirementRow("Database pool: $alias", REQUIREMENT_OK, sprintf(
                 '%s@%s:%d/%s',

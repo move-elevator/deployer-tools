@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Deployer;
 
 use Deployer\Exception\RunException;
+use MoveElevator\DeployerTools\Utility\MysqlUtility;
 use Symfony\Component\Console\Helper\Table;
 
 const REQUIREMENT_OK = 'OK';
@@ -528,15 +529,13 @@ function runMysqlQuery(array $credentials, string $query): string
 {
     $mysqlBin = has('mysql') ? get('mysql') : 'mysql';
 
-    return run(sprintf(
-        '%s --connect-timeout=5 -u %s -p%s -h %s -P %d -N -e %s 2>&1',
+    return run(MysqlUtility::command(
         escapeshellarg($mysqlBin),
-        escapeshellarg($credentials['user']),
-        "'%secret%'",
-        escapeshellarg($credentials['host']),
+        $credentials['user'],
+        $credentials['host'],
         $credentials['port'],
-        escapeshellarg($query)
-    ), secrets: ['secret' => $credentials['password']]);
+        '--connect-timeout=5 -N -e ' . escapeshellarg($query) . ' 2>&1'
+    ), secrets: ['secret' => MysqlUtility::secret($credentials['password'])]);
 }
 
 /**
