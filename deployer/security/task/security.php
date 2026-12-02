@@ -48,7 +48,7 @@ task('security:check:npm', function () {
     checkNpmConsoleTools();
     debug('Checking for security vulnerabilities');
     try {
-        $output = runLocally('npm audit --json --only=prod --prefix {{security_npm_path}}');
+        $output = runLocally('npm audit --json --omit=dev --prefix {{security_npm_path}}');
     } catch (RunException $exception) {
         $output = ($exception->getOutput());
     }
@@ -129,13 +129,13 @@ function formatComposerIssues(?array $issues): array
 
             foreach ($issue['advisories'] as $advisory) {
                 $formattedIssue = [
-                    'cve' => $advisory['cve'],
+                    'cve' => $advisory['cve'] ?? '',
                     'package' => $key,
                     'version' => $advisory['version'],
                     'title' => $advisory['title'],
                     'link' => $advisory['link'],
                 ];
-                $formattedIssues[$advisory['cve']] = $formattedIssue;
+                $formattedIssues[$advisory['link']] = $formattedIssue;
             }
         }
     } else {
@@ -145,13 +145,14 @@ function formatComposerIssues(?array $issues): array
         foreach ($issues['advisories'] as $key => $advisories) {
             foreach ($advisories as $advisory) {
                 $formattedIssue = [
-                    'cve' => $advisory['cve'],
+                    'cve' => $advisory['cve'] ?? '',
                     'package' => $key,
                     'version' => $advisory['affectedVersions'],
                     'title' => $advisory['title'],
                     'link' => $advisory['link'],
                 ];
-                $formattedIssues[$advisory['cve']] = $formattedIssue;
+                // not every advisory has a CVE, the advisory id is unique
+                $formattedIssues[$advisory['advisoryId']] = $formattedIssue;
             }
         }
     }
@@ -256,7 +257,7 @@ function checkIssueCache(array &$issues, string $type): void
         return;
     }
     $issuesCopy = $issues;
-    $cacheFolder = __DIR__ . '/.cache/';
+    $cacheFolder = rtrim(get('security_cache_path'), '/') . '/';
     $cacheFile = "$type.security_check.cache.json";
     $cacheFilePath = $cacheFolder . $cacheFile;
     if (!is_dir($cacheFolder)) {
@@ -266,7 +267,7 @@ function checkIssueCache(array &$issues, string $type): void
     }
     if (file_exists($cacheFilePath)) {
         $cacheFileContent = file_get_contents($cacheFilePath);
-        $cacheFileContent = $cacheFileContent ? json_decode($cacheFileContent, true) : [];
+        $cacheFileContent = ($cacheFileContent ? json_decode($cacheFileContent, true) : null) ?: [];
         $cacheFileKeys = array_keys($cacheFileContent);
         foreach ($cacheFileKeys as $cacheFileKey) {
             if (isset($issues[$cacheFileKey])) {
@@ -299,13 +300,13 @@ function notifyIssues(array $issues, string $type = SECURITY_CONTEXT_COMPOSER): 
         count($issues),
         $type
     );
-    foreach ($issues as $cve => $issue) {
+    foreach ($issues as $id => $issue) {
         $message .= sprintf(
             "**%s** %s\n_%s_ – [%s](%s)\n\n",
             $issue['package'],
             $issue['version'],
             $issue['title'],
-            $cve,
+            $issue['cve'] ?: $id,
             $issue['link']
         );
     }
