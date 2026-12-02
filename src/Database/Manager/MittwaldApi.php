@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace MoveElevator\DeployerTools\Database\Manager;
 
+use Exception;
 use GuzzleHttp\Exception\GuzzleException;
 use Mittwald\ApiClient\Error\UnexpectedResponseException;
 use Mittwald\ApiClient\Generated\V2\Clients\Database\CreateMysqlDatabase\{CreateMysqlDatabaseRequest, CreateMysqlDatabaseRequestBody};
@@ -42,7 +43,7 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
     /**
      * @throws GuzzleException
      * @throws UnexpectedResponseException
-     * @throws \Exception
+     * @throws Exception
      */
     public function create(): void
     {
@@ -138,7 +139,7 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
     /**
      * @throws GuzzleException
      * @throws UnexpectedResponseException
-     * @throws \Exception
+     * @throws Exception
      */
     private function prepareDatabase(string $databaseId, string $userId): void
     {
