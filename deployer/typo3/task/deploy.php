@@ -15,6 +15,9 @@ task('deploy', [
     // Standard deployer task.
     'deploy:lock',
 
+    // Warn about (or abort on) dev packages in the rsync source.
+    'deploy:check:dev_packages',
+
     // Standard deployer task.
     'deploy:release',
 
