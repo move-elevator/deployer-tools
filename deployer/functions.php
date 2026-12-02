@@ -257,6 +257,34 @@ function requireSyncTool(string $action): string
 }
 
 /**
+ * Upload generated content (it may hold credentials) through a private temporary file outside the project.
+ *
+ * @param int $mode mode of the uploaded file on the host, rsync would otherwise carry the 0600 of the temporary file
+ * @throws \Deployer\Exception\Exception
+ */
+function uploadContent(string $content, string $remoteTarget, int $mode = 0600): void
+{
+    $temporaryFileName = tempnam(sys_get_temp_dir(), 'deployer-upload');
+    if ($temporaryFileName === false) {
+        throw error("Could not create a temporary file for $remoteTarget");
+    }
+
+    try {
+        // an incomplete file would replace the working file on the host
+        if (file_put_contents($temporaryFileName, $content) !== strlen($content)) {
+            throw error("Could not write the content for $remoteTarget to $temporaryFileName");
+        }
+        upload($temporaryFileName, $remoteTarget, [
+            'progress_bar' => false,
+            'display_stats' => false,
+            'options' => [sprintf('--chmod=F%o', $mode)],
+        ]);
+    } finally {
+        unlink($temporaryFileName);
+    }
+}
+
+/**
  * Runs a remote command with the possibility to overwrite the default command options
  */
 function runExtended(string $command, ?int $timeout = null, ?int $idle_timeout = null, ?string $secret = null, ?array $env = null, ?bool $real_time_output = null, ?bool $no_throw = null): string

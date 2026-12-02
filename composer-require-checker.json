@@ -21,6 +21,7 @@
 		"Deployer\\set",
 		"Deployer\\test",
 		"Deployer\\upload",
+		"Deployer\\uploadContent",
 		"get",
 		"has",
 		"info",
