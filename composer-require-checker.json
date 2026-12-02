@@ -26,6 +26,7 @@
 		"info",
 		"isUrlShortener",
 		"parse",
+		"rsyncConfig",
 		"runExtended",
 		"runLocally",
 		"set",
