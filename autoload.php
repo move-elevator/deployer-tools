@@ -21,6 +21,7 @@ require_once(__DIR__ . '/deployer/build/autoload.php');
  * rsync
  */
 require_once(__DIR__ . '/deployer/rsync/config/set.php');
+require_once(__DIR__ . '/deployer/rsync/task/check_dev_packages.php');
 
 /*
  * sync

@@ -35,7 +35,7 @@ Recipes under `deployer/`: `backup`, `build`, `debug`, `dev`, `feature`, `notifi
 Key classes in `src/`:
 
 - `Database/`: `ManagerInterface` with three interchangeable managers (`Root`, `Simple`, `MittwaldApi`), selected via `set('database_manager_type', ...)`. Configuration is documented in `docs/DATABASE.md`.
-- `Utility/`: `EnvUtility` (parses a remote `.env` over SSH), `VarUtility` (resolves database credentials by convention), `FeatureUtility`.
+- `Utility/`: `EnvUtility` (parses a remote `.env` over SSH), `VarUtility` (resolves database credentials by convention), `FeatureUtility`, `DevPackageUtility` (reads `dev-package-names` from `vendor/composer/installed.json`, used by `deployer/rsync/task/check_dev_packages.php`).
 
 Feature-branch deployment (`deployer/feature/`, documented in `docs/FEATURE.md`) runs isolated instances of one application on a host, keyed by `--feature=`.
 

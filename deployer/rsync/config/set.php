@@ -40,3 +40,6 @@ set('rsync', [
     'options' => ['delete'],
     'timeout' => 600,
 ]);
+
+// warn (default), fail or ignore: how to react to dev packages in {{rsync_src}}/vendor
+set('deploy_dev_packages_mode', 'warn');
