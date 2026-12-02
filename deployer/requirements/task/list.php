@@ -2,9 +2,23 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
-task('requirements:list', function (): void {
+use function count;
+use function in_array;
+use function is_int;
+use function sprintf;
+
+task('requirements:list', static function (): void {
     $appType = has('app_type') ? get('app_type') : 'default';
     $label = strtoupper($appType);
 
@@ -46,20 +60,20 @@ task('requirements:list', function (): void {
     if (get('requirements_check_database_grants_enabled')) {
         $managerType = has('database_manager_type') ? get('database_manager_type') : null;
 
-        if ($managerType !== null) {
+        if (null !== $managerType) {
             writeln('');
             writeln('<fg=yellow;options=bold>Database Grants</>');
 
-            if ($managerType === 'simple') {
+            if ('simple' === $managerType) {
                 $poolSize = has('database_pool') ? count(get('database_pool')) : 0;
                 writeln(sprintf('  Mode: Simple (pool with %d database(s))', $poolSize));
                 writeln('  Check: Connectivity per pool entry');
-            } elseif ($managerType === 'mittwald_api') {
+            } elseif ('mittwald_api' === $managerType) {
                 writeln('  Mode: Mittwald API (managed, no grant check)');
             } else {
                 writeln('  Mode: Root');
                 writeln('  Required grants on *.*:');
-                writeln('  ' . implode(', ', REQUIREMENT_DATABASE_GRANTS));
+                writeln('  '.implode(', ', REQUIREMENT_DATABASE_GRANTS));
             }
         }
     }
@@ -71,7 +85,7 @@ task('requirements:list', function (): void {
         writeln(sprintf(
             '  GraphicsMagick >= %s (recommended) or ImageMagick >= %s',
             get('requirements_graphicsmagick_min_version'),
-            get('requirements_imagemagick_min_version')
+            get('requirements_imagemagick_min_version'),
         ));
     }
 
@@ -86,14 +100,14 @@ task('requirements:list', function (): void {
         foreach ($packages as $displayName => $command) {
             $name = is_int($displayName) ? $command : $displayName;
 
-            if ($command === 'composer') {
+            if ('composer' === $command) {
                 $name .= sprintf(' (>= %s)', get('requirements_composer_min_version'));
             }
 
             $packageNames[] = $name;
         }
 
-        writeln('  ' . implode(', ', $packageNames));
+        writeln('  '.implode(', ', $packageNames));
     }
 
     // Sync Tool
@@ -107,7 +121,7 @@ task('requirements:list', function (): void {
     if (get('requirements_check_locales_enabled')) {
         writeln('');
         writeln('<fg=yellow;options=bold>Locales</>');
-        writeln('  ' . implode(', ', get('requirements_locales')));
+        writeln('  '.implode(', ', get('requirements_locales')));
     }
 
     // User & Permissions

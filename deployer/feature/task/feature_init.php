@@ -1,17 +1,29 @@
 <?php
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
+use Exception;
 use MoveElevator\DeployerTools\Utility\FeatureUtility;
+use RuntimeException;
 
-require_once('url_shortener.php');
-require_once('feature_list.php');
-require_once(__DIR__ . '/../../functions.php');
+require_once 'url_shortener.php';
+require_once 'feature_list.php';
+require_once __DIR__.'/../../functions.php';
 
-task('feature:init', function () {
+task('feature:init', static function () {
     checkVerbosity();
     if (!featureRequested()) {
         debug('No feature given, staying on the base instance');
+
         return;
     }
     // extend deploy path / public url
@@ -21,7 +33,7 @@ task('feature:init', function () {
     ->once()
     ->desc('Initialize a feature branch');
 
-task('feature:select', function () {
+task('feature:select', static function () {
     checkVerbosity();
     // extend deploy path / public url, asking for the feature if none was given
     initFeature();
@@ -30,23 +42,22 @@ task('feature:select', function () {
     ->once()
     ->desc('Select a feature branch and initialize it');
 
-
 /**
  * Initialize a feature branch
- * (!: needed for all deployer tasks considering a feature branch)
+ * (!: needed for all deployer tasks considering a feature branch).
  *
- * @param ?string $feature
- * @return ?string
  * @throws \Deployer\Exception\Exception
  * @throws \Deployer\Exception\RunException
  * @throws \Deployer\Exception\TimeoutException
- * @throws \Exception
+ * @throws Exception
  */
 function initFeature(?string $feature = null): ?string
 {
     debug('Initializing feature instance');
     // check if feature was already initialized
-    if (has('feature_initialized') && get('feature_initialized')) return get('feature');
+    if (has('feature_initialized') && get('feature_initialized')) {
+        return get('feature');
+    }
 
     // capture the un-extended deploy_path once per process, before it gets extended
     // with the feature segment below - a later call in the same run must not re-derive
@@ -56,7 +67,7 @@ function initFeature(?string $feature = null): ?string
     // use feature variable or feature input option or ask for feature branch
     // (?: would discard a caller-provided "0", which is a valid instance name)
     if (null === $feature || '' === trim($feature)) {
-        $feature = featureRequested() ? input()->getOption('feature') : askChoice('Please select a feature branch', array_map(function ($array) {
+        $feature = featureRequested() ? input()->getOption('feature') : askChoice('Please select a feature branch', array_map(static function ($array) {
             return $array[2];
         }, listFeatureInstances()));
     }
@@ -75,11 +86,12 @@ function initFeature(?string $feature = null): ?string
         initUrlShortener($feature);
     } else {
         // extend deploy path with feature directory
-        set('deploy_path', get('deploy_path') . '/' . $feature);
+        set('deploy_path', get('deploy_path').'/'.$feature);
     }
 
     setFeaturePublicUrls($feature);
     set('feature_initialized', true);
+
     return $feature;
 }
 
@@ -94,15 +106,15 @@ function setFeaturePublicUrls(string $feature): void
         // of a FEATURE_BRANCH_PATH_PUBLIC path prefix
         set('public_urls', [getFeatureSubdomainUrl($feature)]);
     } elseif (isUrlShortener()) {
-        set('npm_variables', 'FEATURE_BRANCH_PATH_PUBLIC=/' . $feature . ' ');
+        set('npm_variables', 'FEATURE_BRANCH_PATH_PUBLIC=/'.$feature.' ');
     } else {
         // extend public url path with feature path and specific web path
         $publicUrls = [];
         foreach (get('public_urls') as $publicUrl) {
-            $publicUrls[] = $publicUrl . $feature . '/current/' . get('web_path');
+            $publicUrls[] = $publicUrl.$feature.'/current/'.get('web_path');
         }
         set('public_urls', $publicUrls);
-        set('npm_variables', 'FEATURE_BRANCH_PATH_PUBLIC=/' . $feature . '/current/' . get('web_path') . ' ');
+        set('npm_variables', 'FEATURE_BRANCH_PATH_PUBLIC=/'.$feature.'/current/'.get('web_path').' ');
     }
 }
 
@@ -114,8 +126,9 @@ function setFeaturePublicUrls(string $feature): void
  * empty instance gets created next to it under the new name.
  *
  * @param ?string $rawFeature the identifier as given (branch name or --feature value)
- * @throws \RuntimeException if a legacy (pre-subdomain-mode) instance directory still
- *                            exists under the raw identifier's path-mode name
+ *
+ * @throws RuntimeException if a legacy (pre-subdomain-mode) instance directory still
+ *                          exists under the raw identifier's path-mode name
  */
 function guardAgainstLegacyFeatureDirectory(?string $rawFeature, string $hostnameSafeFeature): void
 {
@@ -126,13 +139,10 @@ function guardAgainstLegacyFeatureDirectory(?string $rawFeature, string $hostnam
     }
 
     $legacyPath = isUrlShortener()
-        ? get('deploy_base_path') . '/' . get('feature_url_shortener_path') . $legacyFeature
-        : get('deploy_base_path') . '/' . $legacyFeature;
+        ? get('deploy_base_path').'/'.get('feature_url_shortener_path').$legacyFeature
+        : get('deploy_base_path').'/'.$legacyFeature;
 
     if (test("[[ -d $legacyPath ]]")) {
-        throw new \RuntimeException(
-            "A legacy feature instance directory \"$legacyPath\" for \"$legacyFeature\" still exists from before feature_url_pattern was enabled. " .
-            "Remove it first against the previous configuration (e.g. \"feature:stop\" or \"feature:cleanup\"), then retry - it will be initialized as \"$hostnameSafeFeature\"."
-        );
+        throw new RuntimeException("A legacy feature instance directory \"$legacyPath\" for \"$legacyFeature\" still exists from before feature_url_pattern was enabled. Remove it first against the previous configuration (e.g. \"feature:stop\" or \"feature:cleanup\"), then retry - it will be initialized as \"$hostnameSafeFeature\".");
     }
 }

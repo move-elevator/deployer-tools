@@ -2,18 +2,22 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace MoveElevator\DeployerTools\Database;
 
 use MoveElevator\DeployerTools\Database\Exception\DatabaseException;
-use MoveElevator\DeployerTools\Database\Manager\ManagerInterface;
-use MoveElevator\DeployerTools\Database\Manager\MittwaldApi;
-use MoveElevator\DeployerTools\Database\Manager\Root;
-use MoveElevator\DeployerTools\Database\Manager\Simple;
+use MoveElevator\DeployerTools\Database\Manager\{ManagerInterface, MittwaldApi, Root, Simple};
 
-use function Deployer\get;
-use function Deployer\has;
-use function Deployer\run;
-use function Deployer\test;
+use function array_key_exists;
+use function Deployer\{get, has};
 
 class DbUtility
 {
@@ -36,9 +40,8 @@ class DbUtility
             $managerClass = self::$databaseManagers[$type];
             if (class_exists($managerClass)) {
                 return new $managerClass();
-            } else {
-                throw DatabaseException::managerNotFound($type);
             }
+            throw DatabaseException::managerNotFound($type);
         } else {
             throw DatabaseException::managerNotFound($type);
         }

@@ -2,22 +2,28 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace MoveElevator\DeployerTools\Database\Manager;
 
 use MoveElevator\DeployerTools\Database\Exception\DatabaseException;
 use MoveElevator\DeployerTools\Utility\VarUtility;
+use RuntimeException;
 
-use function Deployer\debug;
-use function Deployer\get;
-use function Deployer\set;
-use function Deployer\has;
-use function Deployer\run;
-use function Deployer\upload;
-use function Deployer\runExtended;
-use function Deployer\test;
+use function array_slice;
+use function Deployer\{debug, get, has, set};
+use function is_string;
+use function sprintf;
 
 /**
- * Database Management "Simple"
+ * Database Management "Simple".
  *
  * This manager supports the database management via a simple user with limited privileges. The idea behind this is to use a fixed pool of existing databases.
  */
@@ -29,6 +35,7 @@ class Simple extends AbstractManager implements ManagerInterface
     {
         $this->assignmentManager = new FileAssignmentManager();
     }
+
     public function create(): void
     {
         debug('Creating database');
@@ -68,11 +75,12 @@ class Simple extends AbstractManager implements ManagerInterface
         $this->initDatabaseConfiguration(feature: $feature);
         $databaseExistsCommand = sprintf(
             "SELECT COUNT(*) AS count FROM information_schema.tables WHERE table_schema = '%s';",
-            $databaseName
+            $databaseName,
         );
         $result = $this->run($databaseExistsCommand);
         $lines = explode("\n", trim($result));
-        $count = isset($lines[1]) ? (int)trim($lines[1]) : 0;
+        $count = isset($lines[1]) ? (int) trim($lines[1]) : 0;
+
         return $count > 0;
     }
 
@@ -83,15 +91,16 @@ class Simple extends AbstractManager implements ManagerInterface
         if (!$databaseAssignment) {
             return '';
         }
+
         return $this->getDatabaseConfiguration($databaseAssignment)['database_name'] ?? '';
     }
-
 
     private function getFreeAssignment(): ?string
     {
         $used = $this->assignmentManager->getUsedDatabases();
         $pool = get('database_pool');
         $free = array_diff(array_keys($pool), $used);
+
         return $free ? array_shift($free) : null;
     }
 
@@ -139,10 +148,7 @@ class Simple extends AbstractManager implements ManagerInterface
         $isValid = !array_diff_key(array_flip($requiredKeys), array_filter($assignment));
 
         if (!$isValid) {
-            throw new \RuntimeException(sprintf(
-                'Invalid database assignment configuration. Required keys: %s',
-                implode(', ', $requiredKeys)
-            ));
+            throw new RuntimeException(sprintf('Invalid database assignment configuration. Required keys: %s', implode(', ', $requiredKeys)));
         }
     }
 
@@ -152,7 +158,6 @@ class Simple extends AbstractManager implements ManagerInterface
             throw DatabaseException::poolNotConfigured();
         }
     }
-
 
     private function dropTables(string $database): void
     {
@@ -166,8 +171,8 @@ class Simple extends AbstractManager implements ManagerInterface
         }
 
         // the client connects without a default database, so every table is qualified
-        $quote = static fn (string $name): string => '`' . str_replace('`', '``', $name) . '`';
-        $quotedTables = implode(', ', array_map(static fn (string $table): string => $quote($database) . '.' . $quote($table), $tables));
+        $quote = static fn (string $name): string => '`'.str_replace('`', '``', $name).'`';
+        $quotedTables = implode(', ', array_map(static fn (string $table): string => $quote($database).'.'.$quote($table), $tables));
         $statement = "SET FOREIGN_KEY_CHECKS = 0; DROP TABLE IF EXISTS {$quotedTables};";
         // single quotes keep the shell from executing the backticks, a quote inside a name has to be escaped for them
         $this->run(str_replace("'", "'\\''", $statement), useDoubleQuotes: false);

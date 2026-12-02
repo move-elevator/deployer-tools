@@ -2,11 +2,22 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
 use Deployer\Exception\RunException;
 
-task('requirements:check:packages', function (): void {
+use function is_int;
+
+task('requirements:check:packages', static function (): void {
     if (!get('requirements_check_packages_enabled')) {
         return;
     }
@@ -31,7 +42,7 @@ task('requirements:check:packages', function (): void {
         }
 
         // Composer has version validation against a minimum
-        if ($command === 'composer') {
+        if ('composer' === $command) {
             try {
                 $versionOutput = trim(run('composer --version 2>/dev/null'));
                 $minVersion = get('requirements_composer_min_version');
@@ -54,7 +65,7 @@ task('requirements:check:packages', function (): void {
         // Try to retrieve version for informational display
         $version = detectPackageVersion($command);
 
-        if ($version !== null) {
+        if (null !== $version) {
             addRequirementRow("Package: $displayName", REQUIREMENT_OK, "$displayName $version");
         } else {
             addRequirementRow("Package: $displayName", REQUIREMENT_OK, 'Installed');

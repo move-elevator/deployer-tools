@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
 task('requirements:check', [
@@ -21,6 +30,6 @@ task('requirements:check', [
     'requirements:check:summary',
 ])->desc('Check server requirements');
 
-task('requirements:check:summary', function (): void {
+task('requirements:check:summary', static function (): void {
     renderRequirementsTable();
 })->hidden();

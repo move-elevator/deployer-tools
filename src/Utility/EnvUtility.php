@@ -2,31 +2,39 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace MoveElevator\DeployerTools\Utility;
 
-use function Deployer\get;
-use function Deployer\run;
-use function Deployer\test;
+use Exception;
+
+use function count;
+use function Deployer\{get, run, test};
 
 class EnvUtility
 {
     /**
-     * Get remote environment variables from .env file
+     * Get remote environment variables from .env file.
      *
-     * @param string $envFilePath
-     * @return array
-     * @throws \Exception
+     * @throws Exception
      */
     public static function getRemoteEnvVars(string $envFilePath = '/.env'): array
     {
-        $activePath = get('deploy_path') . '/' . (test('[ -L {{deploy_path}}/release ]') ? 'release' : 'current');
+        $activePath = get('deploy_path').'/'.(test('[ -L {{deploy_path}}/release ]') ? 'release' : 'current');
 
         if (!test("[ -e {$activePath}{$envFilePath} ]")) {
             // no env file found, maybe not initialized?
             return [];
         }
-        $remoteEnv = run('cat ' . $activePath . $envFilePath);
-        $lines = array_filter(explode(PHP_EOL, $remoteEnv));
+        $remoteEnv = run('cat '.$activePath.$envFilePath);
+        $lines = array_filter(explode(\PHP_EOL, $remoteEnv));
         $vars = [];
 
         foreach ($lines as $line) {

@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace MoveElevator\DeployerTools\Tests\Unit\Database\Manager;
 
 use MoveElevator\DeployerTools\Database\Manager\AbstractManager;
@@ -9,6 +18,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 use function Deployer\set;
+use function strlen;
 
 #[CoversClass(AbstractManager::class)]
 final class AbstractManagerTest extends TestCase
@@ -17,8 +27,7 @@ final class AbstractManagerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->manager = new class () extends AbstractManager {
-        };
+        $this->manager = new class extends AbstractManager {};
 
         set('project', 'demo');
         set('feature_url_pattern', '');
@@ -42,7 +51,7 @@ final class AbstractManagerTest extends TestCase
 
         $name = $this->manager->getDatabaseName('main');
 
-        self::assertSame(str_repeat('p', 57) . '--main', $name);
+        self::assertSame(str_repeat('p', 57).'--main', $name);
         self::assertSame(63, strlen($name));
     }
 
@@ -52,7 +61,7 @@ final class AbstractManagerTest extends TestCase
 
         $name = $this->manager->getDatabaseName(str_repeat('f', 60));
 
-        self::assertSame('p--' . str_repeat('f', 60), $name);
+        self::assertSame('p--'.str_repeat('f', 60), $name);
         self::assertSame(63, strlen($name));
     }
 

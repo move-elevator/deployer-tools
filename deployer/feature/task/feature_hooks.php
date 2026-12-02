@@ -1,8 +1,17 @@
 <?php
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
-/**
+/*
  * Extension points for provisioning and deprovisioning whatever external infrastructure a
  * feature instance needs beyond its deploy directory and database, most commonly
  * registering or removing a subdomain via a hosting provider's API when feature_url_pattern
@@ -26,14 +35,12 @@ namespace Deployer;
  * instance directory existing yet, so a retried deploy runs it again; deleteFeature() can
  * likewise be invoked more than once for the same instance.
  */
-task('feature:provision', function () {
-})
+task('feature:provision', static function () {})
     ->select('type=feature-branch-deployment')
     ->desc('Provision external infrastructure for a new feature instance (no-op by default, override in your deploy.php)')
 ;
 
-task('feature:deprovision', function () {
-})
+task('feature:deprovision', static function () {})
     ->select('type=feature-branch-deployment')
     ->desc('Remove external infrastructure of a deleted feature instance (no-op by default, override in your deploy.php)')
 ;

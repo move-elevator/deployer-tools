@@ -2,11 +2,20 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
 use Deployer\Exception\Exception;
 
-task('deploy:payload', function (): void {
+task('deploy:payload', static function (): void {
     if (!get('deploy_payload')) {
         return;
     }
@@ -22,8 +31,8 @@ task('deploy:payload', function (): void {
     }
 
     $excludes = implode(' ', array_map(
-        static fn (string $pattern): string => '--exclude=' . escapeshellarg($pattern),
-        array_merge(array_map('Deployer\\parse', get('rsync')['exclude']), ['/vendor/', "/$payload"])
+        static fn (string $pattern): string => '--exclude='.escapeshellarg($pattern),
+        array_merge(array_map('Deployer\\parse', get('rsync')['exclude']), ['/vendor/', "/$payload"]),
     ));
 
     runLocally("mkdir -p '$payload'");

@@ -2,39 +2,36 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace MoveElevator\DeployerTools\Database\Manager;
 
-use Deployer\Exception\Exception;
 use GuzzleHttp\Exception\GuzzleException;
 use Mittwald\ApiClient\Error\UnexpectedResponseException;
+use Mittwald\ApiClient\Generated\V2\Clients\Database\CreateMysqlDatabase\{CreateMysqlDatabaseRequest, CreateMysqlDatabaseRequestBody};
 use Mittwald\ApiClient\Generated\V2\Clients\Database\DeleteMysqlDatabase\DeleteMysqlDatabaseRequest;
-use Mittwald\ApiClient\Generated\V2\Clients\Database\GetMysqlUser\GetMysqlUserRequest;
-use Mittwald\ApiClient\Generated\V2\Schemas\Database\CharacterSettings;
-use Mittwald\ApiClient\Generated\V2\Schemas\Database\DatabaseUserStatus;
-use Mittwald\ApiClient\Generated\V2\Schemas\Database\MySqlUser;
-use Mittwald\ApiClient\MittwaldAPIV2Client;
-use Mittwald\ApiClient\Generated\V2\Clients\Database\ListMysqlDatabases\ListMysqlDatabasesRequest;
-use Mittwald\ApiClient\Generated\V2\Schemas\Database\CreateMySqlDatabase;
-use Mittwald\ApiClient\Generated\V2\Schemas\Database\CreateMySqlUserWithDatabase;
-use Mittwald\ApiClient\Generated\V2\Schemas\Database\CreateMySqlUserWithDatabaseAccessLevel;
-use Mittwald\ApiClient\Generated\V2\Clients\Database\CreateMysqlDatabase\CreateMysqlDatabaseRequest;
-use Mittwald\ApiClient\Generated\V2\Clients\Database\CreateMysqlDatabase\CreateMysqlDatabaseRequestBody;
-use Mittwald\ApiClient\Generated\V2\Schemas\Database\MySqlDatabase;
 use Mittwald\ApiClient\Generated\V2\Clients\Database\GetMysqlDatabase\GetMysqlDatabaseRequest;
+use Mittwald\ApiClient\Generated\V2\Clients\Database\GetMysqlUser\GetMysqlUserRequest;
+use Mittwald\ApiClient\Generated\V2\Clients\Database\ListMysqlDatabases\ListMysqlDatabasesRequest;
+use Mittwald\ApiClient\Generated\V2\Schemas\Database\{CharacterSettings, CreateMySqlDatabase, CreateMySqlUserWithDatabase, CreateMySqlUserWithDatabaseAccessLevel, DatabaseUserStatus, MySqlDatabase, MySqlUser};
+use Mittwald\ApiClient\MittwaldAPIV2Client;
 use MoveElevator\DeployerTools\Utility\VarUtility;
+use RuntimeException;
+use Throwable;
+use TypeError;
 
-use function Deployer\debug;
-use function Deployer\info;
-use function Deployer\get;
-use function Deployer\set;
-use function Deployer\has;
-use function Deployer\run;
-use function Deployer\input;
-use function Deployer\upload;
-use function Deployer\test;
+use function Deployer\{debug, get, has, info, run, set};
+use function sprintf;
 
 /**
- * Database Management "MittwaldApi"
+ * Database Management "MittwaldApi".
  *
  * This manager supports the database management via the Mittwald API.
  */
@@ -81,27 +78,61 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
                                 new CharacterSettings(
                                     characterSet: $characterSet,
                                     collation: $collation,
-                                )
+                                ),
                             ),
                             user: new CreateMySqlUserWithDatabase(
                                 CreateMySqlUserWithDatabaseAccessLevel::full,
-                                VarUtility::getDatabasePassword()
-                            )
-                        )
-                    )
+                                VarUtility::getDatabasePassword(),
+                            ),
+                        ),
+                    ),
                 );
         } catch (UnexpectedResponseException $e) {
-            throw new \RuntimeException(
-                "Failed to create database '{$featureName}' for project '{$projectId}' "
-                . "(MySQL {$databaseVersion}, {$characterSet}/{$collation}): {$e->getMessage()}",
-                0,
-                $e,
-            );
+            throw new RuntimeException("Failed to create database '{$featureName}' for project '{$projectId}' (MySQL {$databaseVersion}, {$characterSet}/{$collation}): {$e->getMessage()}", 0, $e);
         }
 
         $responseBody = $response->getBody();
 
         $this->prepareDatabase($responseBody->getId(), $responseBody->getUserId());
+    }
+
+    /**
+     * @throws GuzzleException
+     * @throws UnexpectedResponseException
+     */
+    public function delete(string $feature): void
+    {
+        debug('Deleting database');
+        $database = $this->getDatabaseByFeature($this->getFeatureName($feature));
+        if (null === $database) {
+            info("Database for feature '{$feature}' not found, nothing to delete");
+
+            return;
+        }
+
+        $response = $this->initClient()
+            ->database()
+            ->deleteMysqlDatabase(
+                new DeleteMysqlDatabaseRequest(
+                    mysqlDatabaseId: $database->getId(),
+                ),
+            );
+    }
+
+    /**
+     * @throws GuzzleException
+     * @throws UnexpectedResponseException
+     */
+    public function exists(?string $feature = null): bool
+    {
+        debug('Check database exists');
+        $database = $this->getDatabaseByFeature($this->getFeatureName($feature));
+
+        if (null === $database) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -126,7 +157,7 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
             (int) get('mittwald_database_retries', 20),
         );
         if (!$ready) {
-            throw new \RuntimeException('Database is not ready for feature ' . $this->getFeatureName() . ' after waiting period.');
+            throw new RuntimeException('Database is not ready for feature '.$this->getFeatureName().' after waiting period.');
         }
 
         $database = $this->getDatabase(
@@ -141,10 +172,7 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
             (int) get('mittwald_database_retries', 20),
         );
         if (!$reachable) {
-            throw new \RuntimeException(
-                'Database host ' . $database->getHostName() . ' is not reachable for feature '
-                . $this->getFeatureName() . ' after waiting period.'
-            );
+            throw new RuntimeException('Database host '.$database->getHostName().' is not reachable for feature '.$this->getFeatureName().' after waiting period.');
         }
 
         // Resolve hostname to IP immediately while DNS is known to be working.
@@ -162,45 +190,6 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
         $this->initDatabaseConfiguration($database, $user, $databaseHost);
     }
 
-    /**
-     * @throws GuzzleException
-     * @throws UnexpectedResponseException
-     */
-    public function delete(string $feature): void
-    {
-        debug('Deleting database');
-        $database = $this->getDatabaseByFeature($this->getFeatureName($feature));
-        if (null === $database) {
-            info("Database for feature '{$feature}' not found, nothing to delete");
-
-            return;
-        }
-
-        $response = $this->initClient()
-            ->database()
-            ->deleteMysqlDatabase(
-                new DeleteMysqlDatabaseRequest(
-                    mysqlDatabaseId: $database->getId()
-                )
-            );
-
-    }
-
-    /**
-     * @throws GuzzleException
-     * @throws UnexpectedResponseException
-     */
-    public function exists(?string $feature = null): bool
-    {
-        debug('Check database exists');
-        $database = $this->getDatabaseByFeature($this->getFeatureName($feature));
-
-        if (null === $database) {
-            return false;
-        }
-        return true;
-    }
-
     private function initClient(): MittwaldAPIV2Client
     {
         if (isset($this->client)) {
@@ -208,27 +197,23 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
         }
 
         if (!class_exists(MittwaldAPIV2Client::class)) {
-            throw new \RuntimeException('Mittwald API Client is not installed. Please install the Mittwald API Client package: composer require mittwald/api-client.');
+            throw new RuntimeException('Mittwald API Client is not installed. Please install the Mittwald API Client package: composer require mittwald/api-client.');
         }
 
         if (!has('mittwald_api_client')) {
-            throw new \RuntimeException('Deployer variable "mittwald_api_client" is not set or empty.');
+            throw new RuntimeException('Deployer variable "mittwald_api_client" is not set or empty.');
         }
         if (!has('mittwald_project_id')) {
-            throw new \RuntimeException('Deployer variable "mittwald_project_id" is not set or empty.');
+            throw new RuntimeException('Deployer variable "mittwald_project_id" is not set or empty.');
         }
 
         $apiToken = (string) get('mittwald_api_client');
         if ('' === trim($apiToken)) {
-            throw new \RuntimeException(
-                'Deployer variable "mittwald_api_client" resolved to an empty string. '
-                . 'If this value comes from a CI/CD variable, check that it is not restricted '
-                . 'to protected branches/refs (e.g. GitLab "Protect variable"), since feature '
-                . 'branches are typically unprotected.'
-            );
+            throw new RuntimeException('Deployer variable "mittwald_api_client" resolved to an empty string. If this value comes from a CI/CD variable, check that it is not restricted to protected branches/refs (e.g. GitLab "Protect variable"), since feature branches are typically unprotected.');
         }
 
         $this->client = MittwaldAPIV2Client::newWithToken($apiToken);
+
         return $this->client;
     }
 
@@ -244,14 +229,9 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
 
         try {
             $response = $databaseClient->listMysqlDatabases($request);
-        } catch (\TypeError $e) {
+        } catch (TypeError $e) {
             // mittwald/api-client cannot build its error response when the API answers with a non-JSON body (e.g. an empty 404)
-            throw new \RuntimeException(
-                "Failed to list databases for project '{$projectId}': the Mittwald API returned an error without a parseable body. "
-                . 'Check that "mittwald_project_id" is correct and that the API token has access to this project.',
-                0,
-                $e,
-            );
+            throw new RuntimeException("Failed to list databases for project '{$projectId}': the Mittwald API returned an error without a parseable body. ".'Check that "mittwald_project_id" is correct and that the API token has access to this project.', 0, $e);
         }
 
         foreach ($response->getBody() as $database) {
@@ -260,6 +240,7 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
                 return $database;
             }
         }
+
         return null;
     }
 
@@ -267,7 +248,7 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
     {
         $mainUser = $database->getMainUser();
         if (null === $mainUser) {
-            throw new \RuntimeException("Database '{$database->getName()}' exists but reports no main user, delete it in Mittwald and retry.");
+            throw new RuntimeException("Database '{$database->getName()}' exists but reports no main user, delete it in Mittwald and retry.");
         }
 
         return $mainUser->getId();
@@ -309,8 +290,11 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
 
     /**
      * @template T
+     *
      * @param callable(): T $operation
+     *
      * @return T
+     *
      * @throws UnexpectedResponseException
      */
     private function retryOnUnexpectedResponse(callable $operation, string $label, int $waitingTime, int $maxRetries): mixed
@@ -319,7 +303,7 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
             try {
                 return $operation();
             } catch (UnexpectedResponseException $e) {
-                $maxRetries--;
+                --$maxRetries;
                 debug("{$label}: {$e->getMessage()}, remaining attempts: {$maxRetries}");
                 if ($maxRetries <= 0) {
                     throw $e;
@@ -328,7 +312,7 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
             }
         }
 
-        throw new \RuntimeException("{$label} failed after all retry attempts.");
+        throw new RuntimeException("{$label} failed after all retry attempts.");
     }
 
     private function initDatabaseConfiguration(MySqlDatabase $database, MySqlUser $user, string $databaseHost): void
@@ -352,22 +336,25 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
     {
         if (!get('mittwald_resolve_host_to_ip', false)) {
             debug("Hostname-to-IP resolution disabled, using hostname {$hostname}.");
+
             return $hostname;
         }
 
         try {
             $resolveCmd = sprintf('echo gethostbyname("%s");', addslashes($hostname));
-            $ip = trim(run("php -r " . escapeshellarg($resolveCmd)));
+            $ip = trim(run('php -r '.escapeshellarg($resolveCmd)));
 
             if ($ip !== $hostname) {
                 info("Resolved database host {$hostname} to {$ip}");
+
                 return $ip;
             }
-        } catch (\Throwable $e) {
-            debug("Could not resolve {$hostname} to IP: " . $e->getMessage());
+        } catch (Throwable $e) {
+            debug("Could not resolve {$hostname} to IP: ".$e->getMessage());
         }
 
         debug("Could not resolve {$hostname} to IP, using hostname as fallback.");
+
         return $hostname;
     }
 
@@ -380,53 +367,56 @@ class MittwaldApi extends AbstractManager implements ManagerInterface
                 $check = sprintf(
                     'echo @fsockopen("%s", %d, $errno, $errstr, 5) ? "1" : "";',
                     addslashes($hostname),
-                    $port
+                    $port,
                 );
-                $result = run("php -r " . escapeshellarg($check));
+                $result = run('php -r '.escapeshellarg($check));
                 if ('1' === trim($result)) {
                     info("Database host {$hostname}:{$port} is reachable.");
+
                     return true;
                 }
-            } catch (\Throwable $e) {
-                debug("MySQL connectivity check failed: " . $e->getMessage());
+            } catch (Throwable $e) {
+                debug('MySQL connectivity check failed: '.$e->getMessage());
             }
 
             if ($maxRetries > 1) {
                 sleep($waitingTime);
             }
-            $maxRetries--;
+            --$maxRetries;
         }
         debug("Database host {$hostname}:{$port} is not reachable after all attempts.");
+
         return false;
     }
 
     private function checkForDatabaseReadyStatus(string $mysqlUserId, int $waitingTime, int $maxRetries): bool
     {
-
         while ($maxRetries > 0) {
             try {
                 info("Checking status for MySQL user {$mysqlUserId}, remaining attempts: {$maxRetries}");
                 $response = $this->initClient()
                     ->database()
                     ->getMysqlUser(
-                        new GetMysqlUserRequest($mysqlUserId)
+                        new GetMysqlUserRequest($mysqlUserId),
                     );
 
                 if (DatabaseUserStatus::ready === $response->getBody()->getStatus()) {
                     info("MySQL user {$mysqlUserId} is ready.");
+
                     return true;
                 }
-            } catch (\Throwable $e) {
-                debug("Error while checking status: " . $e->getMessage());
+            } catch (Throwable $e) {
+                debug('Error while checking status: '.$e->getMessage());
                 // Optionally: break on certain errors
             }
 
             if ($maxRetries > 1) {
                 sleep($waitingTime);
             }
-            $maxRetries--;
+            --$maxRetries;
         }
         debug("MySQL user {$mysqlUserId} is not ready after all attempts.");
+
         return false;
     }
 }

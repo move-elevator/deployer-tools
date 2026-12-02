@@ -1,9 +1,18 @@
 <?php
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
 /**
- * Default configuration for symfony application
+ * Default configuration for symfony application.
  */
 set('app_type', 'symfony');
 set('web_path', 'public/');
@@ -15,18 +24,18 @@ set('default_timeout', 900);
 set('keep_releases', 2);
 
 set('shared_dirs', [
-        'var/log'
-    ]
+    'var/log',
+],
 );
 
 set('shared_files', [
-        '.env.local'
-    ]
+    '.env.local',
+],
 );
 
 set('writable_dirs', [
     'var',
-    'public/upload'
+    'public/upload',
 ]);
 
 set('writable_mode', 'chmod');
@@ -36,16 +45,17 @@ set('writable_chmod_mode_files', '644');
 set('writable_chmod_mode_dirs', '2755');
 set('writable_chmod_mode_writable_dirs', '2775');
 
-set('bin/console', function () {
-    $activePath = get('deploy_path') . '/' . (test('[ -L {{deploy_path}}/release ]') ? 'release' : 'current');
+set('bin/console', static function () {
+    $activePath = get('deploy_path').'/'.(test('[ -L {{deploy_path}}/release ]') ? 'release' : 'current');
+
     return parse("$activePath/bin/console");
 });
 
-set('console_options', function () {
+set('console_options', static function () {
     return '--no-interaction';
 });
 
-set('composer_options', function () {
+set('composer_options', static function () {
     return '--verbose --prefer-dist --no-progress --no-interaction --no-dev --optimize-autoloader --no-scripts';
 });
 
@@ -58,10 +68,10 @@ set('clear_paths', [
 ]);
 
 // Look on https://github.com/sourcebroker/deployer-extended#buffer-start for docs
-set('buffer_config', function () {
+set('buffer_config', static function () {
     return [
         'index.php' => [
-            'entrypoint_filename' => get('web_path') . 'index.php',
+            'entrypoint_filename' => get('web_path').'index.php',
         ],
     ];
 });
@@ -75,8 +85,8 @@ set('media',
             '+ /public/media/**',
             '+ /public/upload/',
             '+ /public/upload/**',
-            '- *'
-        ]
+            '- *',
+        ],
     ]);
 
 set('feature_index_app_type', 'symfony');

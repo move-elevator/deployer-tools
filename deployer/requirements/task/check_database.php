@@ -2,22 +2,31 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
-task('requirements:check:database', function (): void {
+task('requirements:check:database', static function (): void {
     if (!get('requirements_check_database_enabled')) {
         return;
     }
 
     $db = detectDatabaseProduct();
 
-    if ($db === null) {
+    if (null === $db) {
         addRequirementRow('Database client', REQUIREMENT_SKIP, 'Neither mariadb nor mysql command available');
 
         return;
     }
 
-    $minVersion = $db['product'] === 'mariadb'
+    $minVersion = 'mariadb' === $db['product']
         ? get('requirements_mariadb_min_version')
         : get('requirements_mysql_min_version');
 

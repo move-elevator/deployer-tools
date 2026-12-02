@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
 // Accumulator
@@ -41,8 +50,8 @@ set('requirements_packages', [
 ]);
 
 // PHP minimum version (framework-aware)
-set('requirements_php_min_version', function (): string {
-    if (has('app_type') && get('app_type') === 'typo3') {
+set('requirements_php_min_version', static function (): string {
+    if (has('app_type') && 'typo3' === get('app_type')) {
         return '8.2.0';
     }
 
@@ -50,8 +59,8 @@ set('requirements_php_min_version', function (): string {
 });
 
 // PHP extensions (framework-aware)
-set('requirements_php_extensions', function (): array {
-    if (has('app_type') && get('app_type') === 'typo3') {
+set('requirements_php_extensions', static function (): array {
+    if (has('app_type') && 'typo3' === get('app_type')) {
         return [
             'pdo',
             'session',
@@ -118,7 +127,7 @@ set('requirements_health_url', 'http://localhost');
 // Disk space (percent used; webspace path defaults to the deploy path)
 set('requirements_disk_space_warn_percent', 80);
 set('requirements_disk_space_fail_percent', 95);
-set('requirements_disk_space_webspace_path', function (): string {
+set('requirements_disk_space_webspace_path', static function (): string {
     return has('deploy_path') ? get('deploy_path') : '.';
 });
 
@@ -128,8 +137,8 @@ set('requirements_deploy_path_permissions', '2770');
 
 // Env file
 set('requirements_env_file', '.env');
-set('requirements_env_vars', function (): array {
-    if (has('app_type') && get('app_type') === 'typo3') {
+set('requirements_env_vars', static function (): array {
+    if (has('app_type') && 'typo3' === get('app_type')) {
         return [
             'TYPO3_CONF_VARS__DB__Connections__Default__host',
             'TYPO3_CONF_VARS__DB__Connections__Default__dbname',

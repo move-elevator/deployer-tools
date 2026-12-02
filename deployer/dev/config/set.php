@@ -1,8 +1,17 @@
 <?php
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
-# general
+// general
 set('dev_default_branch', 'main');
 set('composer_path_app', '.');
 set('composer_app_release_options', '--no-scripts --no-plugins');
@@ -22,18 +31,19 @@ set('dev_db_sync_tool_config_path', './.deployment/db-sync-tool');
 set('dev_db_sync_tool_default_sync', 'sync-stage-to-local.yaml');
 set('dev_db_sync_tool_prod_sync', 'sync-prod-to-local.yaml');
 set('dev_db_sync_tool_credential_path', '/shared/.env');
-set('dev_db_sync_tool_origin_path', function () {
+set('dev_db_sync_tool_origin_path', static function () {
     $stage = host('stage');
     $path = $stage->get('deploy_path');
 
     if (has('feature_url_shortener') && get('feature_url_shortener')) {
-        $path .= '/' . get('feature_url_shortener_path');
+        $path .= '/'.get('feature_url_shortener_path');
     }
-    $path .= '<feature>' . get('dev_db_sync_tool_credential_path');
+    $path .= '<feature>'.get('dev_db_sync_tool_credential_path');
+
     return $path;
 });
-set('dev_tr_db_dump_dir', function () {
-    return run('pwd') . '/.deployment/tr-db-dumps/' . runLocally('git branch --show-current');
+set('dev_tr_db_dump_dir', static function () {
+    return run('pwd').'/.deployment/tr-db-dumps/'.runLocally('git branch --show-current');
 });
 
 localhost('local');

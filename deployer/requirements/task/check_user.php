@@ -2,11 +2,22 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
 use Deployer\Exception\RunException;
 
-task('requirements:check:user', function (): void {
+use function in_array;
+
+task('requirements:check:user', static function (): void {
     if (!get('requirements_check_user_enabled')) {
         return;
     }
@@ -21,7 +32,7 @@ task('requirements:check:user', function (): void {
         addRequirementRow(
             'User group',
             $meets ? REQUIREMENT_OK : REQUIREMENT_WARN,
-            $meets ? $actualGroup : "$actualGroup (expected: $expectedGroup)"
+            $meets ? $actualGroup : "$actualGroup (expected: $expectedGroup)",
         );
     } catch (RunException) {
         addRequirementRow('User group', REQUIREMENT_SKIP, 'Could not determine user group');
@@ -42,7 +53,7 @@ task('requirements:check:user', function (): void {
         addRequirementRow(
             'Deploy path owner',
             $meets ? REQUIREMENT_OK : REQUIREMENT_FAIL,
-            $meets ? "Owned by $pathOwner" : "Owned by $pathOwner (expected: $remoteUser)"
+            $meets ? "Owned by $pathOwner" : "Owned by $pathOwner (expected: $remoteUser)",
         );
     } catch (RunException) {
         addRequirementRow('Deploy path owner', REQUIREMENT_SKIP, 'Could not check ownership');
@@ -57,7 +68,7 @@ task('requirements:check:user', function (): void {
         addRequirementRow(
             'Deploy path permissions',
             $meets ? REQUIREMENT_OK : REQUIREMENT_FAIL,
-            $meets ? $actualPerms : "$actualPerms (expected: $expectedPerms)"
+            $meets ? $actualPerms : "$actualPerms (expected: $expectedPerms)",
         );
     } catch (RunException) {
         addRequirementRow('Deploy path permissions', REQUIREMENT_SKIP, 'Could not check permissions');
@@ -70,7 +81,7 @@ task('requirements:check:user', function (): void {
         addRequirementRow(
             'Deploy path group',
             $meets ? REQUIREMENT_OK : REQUIREMENT_FAIL,
-            $meets ? $pathGroup : "$pathGroup (expected: $expectedGroup)"
+            $meets ? $pathGroup : "$pathGroup (expected: $expectedGroup)",
         );
     } catch (RunException) {
         addRequirementRow('Deploy path group', REQUIREMENT_SKIP, 'Could not check group');

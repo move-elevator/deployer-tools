@@ -1,13 +1,22 @@
 <?php
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Deployer;
 
 use MoveElevator\DeployerTools\Database\DbUtility;
 
-require_once('feature_init.php');
-require_once('url_shortener.php');
+require_once 'feature_init.php';
+require_once 'url_shortener.php';
 
-task('feature:setup', function () {
+task('feature:setup', static function () {
     // Without a feature we are deploying the base instance and must not touch any
     // feature scaffolding — renderRemoteTemplates() would overwrite its .env.
     if (!featureRequested()) {
@@ -33,9 +42,8 @@ task('feature:setup', function () {
     ->desc('Setup a feature branch')
 ;
 
-
 /**
- * Checks if a feature branch already exists regarding the database and the server path
+ * Checks if a feature branch already exists regarding the database and the server path.
  *
  * @throws \Deployer\Exception\Exception
  * @throws \Deployer\Exception\RunException
@@ -44,11 +52,12 @@ task('feature:setup', function () {
 function checkFeatureBranchExists(): bool
 {
     $path = get('deploy_path');
-    return (DbUtility::getDatabaseManager()->exists() && test("[[ -d $path ]]"));
+
+    return DbUtility::getDatabaseManager()->exists() && test("[[ -d $path ]]");
 }
 
 /**
- * Render additional remote files by given templates to ensure the operability of feature branches
+ * Render additional remote files by given templates to ensure the operability of feature branches.
  *
  * Configure the registration of templates like this:
  *
@@ -59,7 +68,6 @@ function checkFeatureBranchExists(): bool
  * Within the template file (e.g. .env.dist) are arguments to replace available:
  *  {{DEPLOYER_CONFIG_DATABASE_USER}}
  *
- * @return void
  * @throws \Deployer\Exception\Exception
  * @throws \Deployer\Exception\RunException
  * @throws \Deployer\Exception\TimeoutException
@@ -82,13 +90,13 @@ function renderRemoteTemplates(): void
     $additionalTemplateVariables = [];
     foreach ($environmentVariables as $key => $value) {
         if (str_starts_with($key, 'DEPLOYER_CONFIG_')) {
-            debug('additional template variable: ' . $key);
+            debug('additional template variable: '.$key);
             $additionalTemplateVariables[$key] = $value;
         }
     }
 
     // in subdomain mode the app is served from the root of its own subdomain, no path prefix
-    $featurePath = isFeatureSubdomainMode() ? '' : (isUrlShortener() ? "$feature/" : $feature . '/current/' . get('web_path'));
+    $featurePath = isFeatureSubdomainMode() ? '' : (isUrlShortener() ? "$feature/" : $feature.'/current/'.get('web_path'));
 
     // preparing default arguments for templates and extend by additional template variables
     $arguments = array_merge([
@@ -97,7 +105,7 @@ function renderRemoteTemplates(): void
         'DEPLOYER_CONFIG_DATABASE_USER' => get('database_user'),
         'DEPLOYER_CONFIG_DATABASE_PASSWORD' => get('database_password'),
         'DEPLOYER_CONFIG_DATABASE_NAME' => has('database_name') ? get('database_name') : $databaseName,
-        'DEPLOYER_CONFIG_FEATURE_NAME' => (string)$feature,
+        'DEPLOYER_CONFIG_FEATURE_NAME' => (string) $feature,
         'DEPLOYER_CONFIG_FEATURE_URL' => get('public_urls')[0],
         'DEPLOYER_CONFIG_FEATURE_PATH' => $featurePath,
         'DEPLOYER_CONFIG_ENCRYPTION_KEY' => bin2hex(random_bytes(48)),
@@ -107,38 +115,34 @@ function renderRemoteTemplates(): void
 
     // iterate through predefined templates
     foreach ($templates as $template => $target) {
-        debug('Uploading template: ' . $template . '...');
+        debug('Uploading template: '.$template.'...');
         uploadTemplate($template, $target, $arguments);
     }
 }
 
 /**
- * Extend a given local template with the provided arguments and uploads them to a remote host
+ * Extend a given local template with the provided arguments and uploads them to a remote host.
  *
- * @param $localTemplate
- * @param $remoteTarget
- * @param $arguments
- * @return void
  * @throws \Deployer\Exception\Exception
  * @throws \Deployer\Exception\RunException
  * @throws \Deployer\Exception\TimeoutException
  */
-function uploadTemplate($localTemplate, $remoteTarget, $arguments): void {
-
-    debug('Uploading template: ' . $localTemplate . '...');
+function uploadTemplate($localTemplate, $remoteTarget, $arguments): void
+{
+    debug('Uploading template: '.$localTemplate.'...');
 
     $templateContent = file_get_contents($localTemplate);
 
     // replace all {{variables}} with arguments
     foreach ($arguments as $argument => $replacement) {
-        $templateContent = str_replace('{{' .$argument . '}}', (string)$replacement, $templateContent);
+        $templateContent = str_replace('{{'.$argument.'}}', (string) $replacement, $templateContent);
     }
 
-    $path = get('deploy_path') . $remoteTarget;
+    $path = get('deploy_path').$remoteTarget;
 
     // create path to template destination if not exists
-    runExtended("mkdir -p " . pathinfo($path)['dirname']);
+    runExtended('mkdir -p '.pathinfo($path)['dirname']);
 
     // the web server user has to read the rendered file
-    uploadContent($templateContent, $path, 0644);
+    uploadContent($templateContent, $path, 0o644);
 }

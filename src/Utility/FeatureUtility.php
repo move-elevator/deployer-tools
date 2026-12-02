@@ -2,7 +2,21 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "deployer-tools" Composer package.
+ *
+ * (c) Konrad Michalik <km@move-elevator.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace MoveElevator\DeployerTools\Utility;
+
+use InvalidArgumentException;
+
+use function sprintf;
+use function strlen;
 
 /**
  * Normalizes feature identifiers into a name that is safe to use as a directory,
@@ -22,9 +36,10 @@ final class FeatureUtility
      *                           hostname label, for feature_url_pattern (subdomain mode).
      *                           Only ever pass true for the feature part of a name, never
      *                           for a database/project prefix that predates subdomain mode.
-     * @throws \InvalidArgumentException if a non-blank identifier normalizes to an empty
-     *                                   name or to a relative path segment, either of which
-     *                                   would silently address the base instance
+     *
+     * @throws InvalidArgumentException if a non-blank identifier normalizes to an empty
+     *                                  name or to a relative path segment, either of which
+     *                                  would silently address the base instance
      */
     public static function normalize(?string $feature, bool $hostnameSafe = false): string
     {
@@ -43,9 +58,7 @@ final class FeatureUtility
 
         // "" would resolve to the base instance, "." and ".." to it or its parent
         if ('' === trim($normalized, '.')) {
-            throw new \InvalidArgumentException(
-                sprintf('The feature name "%s" does not yield a usable instance name.', $feature)
-            );
+            throw new InvalidArgumentException(sprintf('The feature name "%s" does not yield a usable instance name.', $feature));
         }
 
         return $normalized;
@@ -71,7 +84,7 @@ final class FeatureUtility
             // branch names differing only by case or by "."/"_" punctuation normalize to the
             // same (short) instance name, and must keep resolving to the same hash here too
             $hash = substr(md5($normalized), 0, 8);
-            $normalized = rtrim(substr($normalized, 0, 63 - 1 - strlen($hash)), '-') . '-' . $hash;
+            $normalized = rtrim(substr($normalized, 0, 63 - 1 - strlen($hash)), '-').'-'.$hash;
         }
 
         return $normalized;
