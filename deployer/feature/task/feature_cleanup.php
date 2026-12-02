@@ -42,6 +42,8 @@ task('feature:cleanup', function () {
             unset($remoteInstances[$index]);
         }
     }
+    // the reference instances are never deleted, same as in feature:stop
+    $remoteInstances = array_values(array_diff($remoteInstances, get('feature_stop_disallowed_names')));
     foreach ($remoteInstances as $instance) {
         // git branch is gone, feature instance should be deleted
         $comparison[] = [
