@@ -17,6 +17,7 @@ Two kinds of code with different conventions:
 
 - `src/` holds PSR-4 autoloaded classes (`MoveElevator\DeployerTools\{Database,Utility}`), typed, with `declare(strict_types=1)`.
 - `deployer/` holds procedural Deployer recipe files (`namespace Deployer;`, `task()`, `set()`, `get()`, `run()`), chained via `require_once`. Only the `Loader` classes in `deployer/symfony/` and `deployer/typo3/` are autoloaded.
+- `tests/` holds the PHPUnit suite.
 - `docs/` holds one Markdown file per recipe (`FEATURE.md`, `DATABASE.md`, `TYPO3.md`, and others).
 - `autoload.php` in the root is the entrypoint for the app-agnostic recipes.
 
@@ -47,11 +48,12 @@ composer lint          # composer normalize --dry-run, editorconfig-cli (ec), ph
 composer fix           # same tools, applying fixes
 composer sca:php       # phpstan analyse --memory-limit=2G
 composer migration     # rector process -c rector.php
+composer test          # phpunit
 ```
 
 ## Testing
 
-There is no test suite (no `phpunit.xml`, no `tests/` directory). Do not invent test commands.
+A small PHPUnit suite in `tests/Unit` covers the pure functions: `FeatureUtility::normalize()`, `AbstractManager::getDatabaseName()` and the parsing helpers of `deployer/requirements/functions.php`. Run it with `composer test`. `tests/bootstrap.php` loads only `deployer/functions.php` and `deployer/requirements/functions.php` (they define functions and constants without side effects) and creates an empty Deployer instance so `get()`/`set()` work. Tasks and anything that needs a host or SSH are not tested. The suite runs in its own workflow (`.github/workflows/tests.yml`) because the shared CGL workflow has no test step.
 
 ## Code style and static analysis
 

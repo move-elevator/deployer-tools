@@ -25,6 +25,7 @@
 		"ergebnis/composer-normalize": "^2.44",
 		"friendsofphp/php-cs-fixer": "^3.52",
 		"phpstan/phpstan": "^2.0",
+		"phpunit/phpunit": "^10.5 || ^11.5 || ^12.0",
 		"roave/security-advisories": "dev-latest"
 	},
 	"suggest": {
@@ -67,6 +68,7 @@
 		"sca": [
 			"@sca:php"
 		],
-		"sca:php": "phpstan analyse --memory-limit=2G"
+		"sca:php": "phpstan analyse --memory-limit=2G",
+		"test": "phpunit"
 	}
 }
