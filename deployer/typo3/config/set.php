@@ -90,6 +90,9 @@ set('rsync_default_excludes', [
     'public/typo3temp/',
 ]);
 
+// recipe/typo3.php sets its own rsync config, so ours has to be applied again after it.
+set('rsync', rsyncConfig(...));
+
 set('feature_index_app_type', 'typo3');
 set('feature_index_backend_path', 'typo3/');
 
