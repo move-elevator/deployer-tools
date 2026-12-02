@@ -309,5 +309,7 @@ function notifyIssues(array $issues, string $type = SECURITY_CONTEXT_COMPOSER): 
             $issue['link']
         );
     }
-    sendMessage($message, get('security_notification_color'));
+    if (!sendMessage($message, get('security_notification_color'))) {
+        throw new GracefulShutdownException('The security notification could not be sent.');
+    }
 }

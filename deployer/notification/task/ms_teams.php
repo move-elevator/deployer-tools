@@ -2,8 +2,6 @@
 
 namespace Deployer;
 
-
-use Deployer\Exception\GracefulShutdownException;
 use Deployer\Utility\Httpie;
 
 task('msteams:notify', function () {
@@ -14,19 +12,19 @@ task('msteams:notify', function () {
 /**
  * @param string $message Message to be displayed in MS Teams.
  * @param string $color Highlight color. Not in use with webhook v2.
- * @return void
- * @throws GracefulShutdownException
+ * @return bool false if the message could not be sent, a warning tells why
  */
-function sendMessage(string $message = '', string $color = ''): void
+function sendMessage(string $message = '', string $color = ''): bool
 {
     if (!empty(getenv('DEPLOYER_CONFIG_NOTIFICATION_MUTE'))) {
         debug("skipping notification because of DEPLOYER_CONFIG_NOTIFICATION_MUTE environment variable");
-        return;
+        return true;
     }
 
     $msTeamsWebhook = get('msteams_webhook') ?: getenv('DEPLOYER_CONFIG_NOTIFICATION_MSTEAMS_WEBHOOK');
     if (!$msTeamsWebhook) {
-        throw new GracefulShutdownException('Missing MS Teams webhook for notification task. Use "msteams_webhook" deployer configuration or "DEPLOYER_CONFIG_NOTIFICATION_MSTEAMS_WEBHOOK" environment variable to define the necessary webhook url.');
+        warning('Missing MS Teams webhook for notification task. Use "msteams_webhook" deployer configuration or "DEPLOYER_CONFIG_NOTIFICATION_MSTEAMS_WEBHOOK" environment variable to define the necessary webhook url.');
+        return false;
     }
 
     if (has('msteams_webhook_version') && get('msteams_webhook_version') == 2) {
@@ -67,8 +65,21 @@ function sendMessage(string $message = '', string $color = ''): void
     }
 
     $curlTimeout = getenv('DEPLOYER_CONFIG_NOTIFICATION_MSTEAMS_TIMEOUT') ?: 10;
-    Httpie::post($msTeamsWebhook)
-        ->setopt(CURLOPT_TIMEOUT, $curlTimeout)
-        ->body($body)
-        ->send();
+    // a notification must not fail the deployment, callers that depend on it check the result
+    try {
+        Httpie::post($msTeamsWebhook)
+            ->setopt(CURLOPT_TIMEOUT, $curlTimeout)
+            ->body($body)
+            ->send($info);
+    } catch (\Throwable $exception) {
+        warning('Could not send the MS Teams notification: ' . $exception->getMessage());
+        return false;
+    }
+
+    if (($info['http_code'] ?? 0) >= 400) {
+        warning('MS Teams rejected the notification with HTTP ' . $info['http_code']);
+        return false;
+    }
+
+    return true;
 }

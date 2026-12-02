@@ -30,6 +30,6 @@ $ dep security:check:npm [host]
 
 ## Notification
 
-Use the `--notify` option to notify about the security issues via MS Teams.
+Use the `--notify` option to notify about the security issues via MS Teams. If the notification cannot be sent, the check fails, so the findings are not lost unnoticed.
 
 To avoid multiple notifications for the same issue, the notification is only sent if the issue is not already cached (when the issue notification was sent before). You can turn off the caching with setting the `security_use_cache` configuration to `false`.
