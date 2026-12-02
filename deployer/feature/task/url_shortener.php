@@ -13,7 +13,7 @@ task('feature:urlshortener', function () {
 
     $symlinkDir = get('deploy_path') . "/current/" . get('web_path');
 
-    runExtended("cd " . get('deploy_path_url_shortener') . " && ln -sf $symlinkDir " . get('feature'));
+    runExtended("cd " . get('deploy_path_url_shortener') . " && ln -sfn $symlinkDir " . get('feature'));
 })
     ->select('type=feature-branch-deployment')
     ->desc('Add the feature branch symlink for the shortened url')
