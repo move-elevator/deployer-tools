@@ -7,6 +7,7 @@ namespace Deployer;
 task('requirements:check', [
     'requirements:check:locales',
     'requirements:check:packages',
+    'requirements:check:sync_tool',
     'requirements:check:image_processing',
     'requirements:check:media_support',
     'requirements:check:php_extensions',

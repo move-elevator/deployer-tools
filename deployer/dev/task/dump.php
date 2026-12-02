@@ -20,10 +20,9 @@ task('dev:dump', function () {
 
     $dbSyncTool = requireSyncTool('dump');
 
-    // php-sync-tool has no -kd/-dn equivalent yet (konradmichalik/php-sync-tool#33); until it
-    // does, the dump lands wherever the project's own sync-tool YAML config's "dump_dir" says,
-    // not necessarily $dbDumpDir
-    $dumpLocationOptions = usingPhpSyncTool($dbSyncTool) ? '' : "-kd $dbDumpDir -dn $dbDumpFilename";
+    $dumpLocationOptions = usingPhpSyncTool($dbSyncTool)
+        ? '--keep-dump --target-dump-dir=' . escapeshellarg($dbDumpDir) . ' --dump-name=' . escapeshellarg($dbDumpFilename)
+        : "-kd $dbDumpDir -dn $dbDumpFilename";
 
     $dbSyncToolConfigPath = get('dev_db_sync_tool_config_path');
     runLocally(escapeshellarg($dbSyncTool) . " -f $dbSyncToolConfigPath/$dbSyncToolSync -y $dumpLocationOptions $additionalOptions", forceOutput: true);

@@ -165,9 +165,9 @@ before('deploy:success', 'feature:notify');
 The MS Teams webhook comes from `msteams_webhook` or the environment variable `DEPLOYER_CONFIG_NOTIFICATION_MSTEAMS_WEBHOOK`. A missing webhook or a request that cannot be sent only logs a warning, the deployment is not failed.
 
 ### Synchronization
-The `feature:sync` command synchronizes the feature branch instance with data from a different instance using the [db-sync-tool](https://github.com/jackd248/db-sync-tool).
+The `feature:sync` command synchronizes the feature branch instance with data from a different instance using [php-sync-tool](https://github.com/konradmichalik/php-sync-tool) or the legacy [db-sync-tool](https://github.com/jackd248/db-sync-tool) (see the [prerequisites](#prerequirements)).
 
-You need to configure the paths within your `deploy.php` to the db-sync-tool configuration files:
+You need to configure the paths within your `deploy.php` to the sync configuration files:
 
 ```php
 # general sync configuration file for feature branches
@@ -178,13 +178,13 @@ set('feature_sync_target_path', '{{deploy_path}}/shared/.env.local');
 set('feature_sync_target_path_files', '{{deploy_path}}/shared/public/upload/media/');
 ```
 
-Having an optionally entry `files` in your sync configuration (e.g. [sync-stage-to-feature.yaml](../deployer/feature/example/.deployment/db-sync-tool/sync-stage-to-feature.yaml#17)) enables the [file-sync-tool](https://github.com/jackd248/file-sync-tool) for a simple file synchronisation feature.
+Having an optionally entry `files` in your sync configuration (e.g. [sync-stage-to-feature.yaml](../deployer/feature/example/.deployment/db-sync-tool/sync-stage-to-feature.yaml#17)) enables a simple file synchronisation. php-sync-tool does it within the same call (`--with-files`), the legacy tools with the separate [file-sync-tool](https://github.com/jackd248/file-sync-tool).
 
 It's possible to override db_sync or file_sync command (setting it to false disables the feature):
 ```php
 # disables db_sync feature entirely
 set('db_sync_tool', false);
-# disables file_sync feature entirely
+# disables file_sync feature entirely (with php-sync-tool no --with-files)
 set('file_sync_tool', false);
 ```
 

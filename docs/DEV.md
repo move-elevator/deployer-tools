@@ -29,7 +29,9 @@ Use `cache-db` to cache the database for 1 day after syncing it. Useful for larg
 <a name="dump"></a>
 ## dev:dump
 
-Dump the local database to an sql file. This task is used by `dev:tr` with `--cache-db` option set to create a once-per-day sql dump.
+Dump the database of the sync source (see `dev_db_sync_tool_default_sync`) to an sql file. This task is used by `dev:tr` with `--cache-db` option set to create a once-per-day sql dump. The dump is kept in `dev_tr_db_dump_dir` as `<date>.sql` with the legacy db-sync-tool and as `<date>.sql.gz` with php-sync-tool, which compresses it.
+
+php-sync-tool also leaves its copy of the dump in the dump directory of the source (default `/tmp/`) and only removes old dumps with its own file name prefix. Clean up the directory there or point `dump_dir` in the sync configuration to a directory that is cleaned regularly.
 ```bash
 $ dep dev:dump local
 ```

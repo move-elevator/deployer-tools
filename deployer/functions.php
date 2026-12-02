@@ -304,7 +304,17 @@ function runExtended(string $command, ?int $timeout = null, ?int $idle_timeout =
 
 function getRecentDatabaseCacheDumpPath(): string
 {
-    return get('dev_tr_db_dump_dir') . '/' . getRecentDatabaseCacheDumpFilename() . '.sql';
+    return get('dev_tr_db_dump_dir') . '/' . getRecentDatabaseCacheDumpFilename() . getDatabaseCacheDumpSuffix();
+}
+
+/**
+ * php-sync-tool compresses every dump it keeps, db-sync-tool leaves a plain .sql file.
+ */
+function getDatabaseCacheDumpSuffix(): string
+{
+    $dbSyncTool = get('db_sync_tool');
+
+    return false !== $dbSyncTool && usingPhpSyncTool($dbSyncTool) ? '.sql.gz' : '.sql';
 }
 
 function getRecentDatabaseCacheDumpFilename(): string
@@ -323,7 +333,7 @@ function cleanUpDatabaseCacheDumps(int $days = 7): void
     run("mkdir -p $dbDumpDir");
 
     // cleanup beforehand: delete all dump files with the above naming scheme older than 7 days
-    run("find $dbDumpDir -name '*.sql' -mtime +$days -delete");
+    run("find $dbDumpDir \\( -name '*.sql' -o -name '*.sql.gz' \\) -mtime +$days -delete");
 }
 
 /**
