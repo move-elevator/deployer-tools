@@ -10,7 +10,7 @@ $templateService = new \MoveElevator\FeatureIndex\Service\TemplateService();
 $config = $configReader->initConfig();
 // the title is set in the project's deploy.php and may contain markup for the heading, e.g. <em>
 $projectTitle = htmlspecialchars(strip_tags($config['projectName']), ENT_QUOTES);
-$logo = current(array_filter(['.fbd/logo.svg', '.fbd/logo.png'], 'file_exists'));
+$logo = current(array_filter(['.fbd/logo.svg', '.fbd/logo.png'], 'file_exists')) ?: '';
 $hasCustomBackground = file_exists('.fbd/background.png');
 $bgLogoWidth = $logo !== '' ? getBgLogoWidth($logo) : 0;
 

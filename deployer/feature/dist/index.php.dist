@@ -139,7 +139,7 @@ function renderLogo($name, $image) {
 
 function browseDirectory($path, $verz, $array)
 {
-    while ($file = readdir($verz)) {
+    while (false !== ($file = readdir($verz))) {
         if (($file[0] != '.') && ($file != '..') && is_dir($file)) {
             array_push($array, $file);
         }

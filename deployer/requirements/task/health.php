@@ -18,7 +18,7 @@ task('requirements:health', function (): void {
         $phpVersion = trim(run('php -r "echo PHP_MAJOR_VERSION.\'.\'.PHP_MINOR_VERSION;" 2>/dev/null'));
 
         if (!preg_match('/^\d+\.\d+$/', $phpVersion)) {
-            throw new RunException('php', 1, "Unexpected PHP version output: $phpVersion", '');
+            throw new \RuntimeException("Unexpected PHP version output: $phpVersion");
         }
 
         $fpmService = isServiceActive("php$phpVersion-fpm", 'php-fpm');
@@ -28,7 +28,7 @@ task('requirements:health', function (): void {
         } else {
             addRequirementRow('PHP-FPM', REQUIREMENT_FAIL, 'Process not found');
         }
-    } catch (RunException) {
+    } catch (RunException|\RuntimeException) {
         addRequirementRow('PHP-FPM', REQUIREMENT_SKIP, 'Could not determine PHP version');
     }
 

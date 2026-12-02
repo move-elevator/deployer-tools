@@ -134,7 +134,7 @@ function checkSimplePoolConnectivity(): void
                 $port,
                 escapeshellarg('SELECT 1'),
                 escapeshellarg($config['database_name'])
-            ), secret: $password);
+            ), secrets: ['secret' => $password]);
 
             addRequirementRow("Database pool: $alias", REQUIREMENT_OK, sprintf(
                 '%s@%s:%d/%s',

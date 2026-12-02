@@ -24,7 +24,7 @@ class IOService
 
         $entryUtility = new EntryUtility();
         $directoryEntries = [];
-        while ($pathEntry = readdir($baseDirectory)) {
+        while (false !== ($pathEntry = readdir($baseDirectory))) {
             if (($pathEntry[0] != '.') && ($pathEntry != '..') && is_dir($pathEntry)) {
                 $directoryEntries[] = $entryUtility->generateEntry($pathEntry, $this->basePath);
             }

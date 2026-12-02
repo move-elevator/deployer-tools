@@ -536,7 +536,7 @@ function runMysqlQuery(array $credentials, string $query): string
         escapeshellarg($credentials['host']),
         $credentials['port'],
         escapeshellarg($query)
-    ), secret: $credentials['password']);
+    ), secrets: ['secret' => $credentials['password']]);
 }
 
 /**
