@@ -110,7 +110,7 @@ set('deploy_payload', true);
 `deploy:payload` runs after `deploy:lock` and before the dev package check, so the check inspects the payload. It does the following:
 
 1. Copies `{{app_path}}` to `{{payload_path}}` (default `.build/payload`), leaving out `vendor/`, the `rsync_default_excludes` and the payload itself. Files that no longer exist in the source are removed from the payload, `vendor/` is kept between runs and reconciled by `composer install`. `payload_path` must be a path below `.build/`, because the copy deletes everything else in the target directory
-2. Runs `composer install {{payload_composer_options}}` in the payload, by default with `--no-dev`
+2. Runs `composer install {{payload_composer_options}}` in the payload, by default with `--no-dev`. The default also has `--no-scripts`, so scripts from `composer.json` do not run there. Override `payload_composer_options` if the project needs them
 3. Makes `rsync_src` point to the payload
 
 Deployer keeps running from the workspace `vendor/`, which still has the dev packages. The deploy job needs Composer, plus Composer authentication for private packages. Add `/.build` to the project's `.gitignore`.

@@ -55,6 +55,10 @@ set('payload_path', '.build/payload');
 set('payload_composer_options', '--prefer-dist --no-progress --no-interaction --no-dev --optimize-autoloader --no-scripts');
 set('rsync_src', fn () => get('deploy_payload') ? '{{payload_path}}' : './{{app_path}}');
 
+// recipe/typo3.php replaces the generic rsync config and ignores rsync_default_excludes, so these go in directly.
+// .composer-cache/ is restored by the CI deploy jobs, .build/ holds the payload.
+set('rsync', ['exclude' => array_merge(get('rsync')['exclude'], ['/.build', '/.composer-cache'])] + get('rsync'));
+
 set('run_real_time_output', true);
 
 // Look on https://github.com/sourcebroker/deployer-extended#buffer-start for docs
@@ -78,6 +82,7 @@ set('buffer_config', function () {
 set('rsync_default_excludes', [
     '.Build',
     '/.build',
+    '/.composer-cache',
     '.git',
     '.gitlab',
     '.ddev',

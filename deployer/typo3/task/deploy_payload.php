@@ -14,7 +14,7 @@ task('deploy:payload', function (): void {
     $payload = parse('{{payload_path}}');
     // rsync --delete empties everything in the target that the source does not have,
     // so the payload must live in the dedicated .build directory and never alias a workspace directory
-    if (!preg_match('#^\.build/[\w.-]+(/[\w.-]+)*$#', $payload) || str_contains("/$payload/", '/../')) {
+    if (!preg_match('#^\.build/\w[\w.-]*(/\w[\w.-]*)*$#', $payload)) {
         throw new Exception("payload_path \"$payload\" must be a path below .build/, e.g. .build/payload");
     }
     if (!testLocally('command -v composer > /dev/null')) {
