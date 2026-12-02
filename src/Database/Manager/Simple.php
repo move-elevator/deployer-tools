@@ -157,7 +157,7 @@ class Simple extends AbstractManager implements ManagerInterface
     private function dropTables(string $database): void
     {
         $result = $this->run(sprintf("SELECT table_name FROM information_schema.tables WHERE table_schema = '%s';", $database));
-        $lines = array_values(array_filter(array_map('trim', explode("\n", $result)), static fn (string $line): bool => '' !== $line));
+        $lines = array_values(array_filter(array_map(trim(...), explode("\n", $result)), static fn (string $line): bool => '' !== $line));
         // the first line is the column header
         $tables = array_slice($lines, 1);
 
