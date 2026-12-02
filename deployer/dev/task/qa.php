@@ -10,6 +10,6 @@ task('dev:release:qa:php', function () {
 
 task('dev:release:qa:npm', function () {
     if (!checkStepIsEnabled('dev:release:qa:npm')) { return; }
-    runLocally("npm run lint ---prefix " . get('npm_path_app'));
+    runLocally("npm run lint --prefix " . get('npm_path_app'));
 })
     ->desc('QA npm');

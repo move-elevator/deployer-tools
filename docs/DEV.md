@@ -92,6 +92,8 @@ $ dep dev:release:finish local
 
 > *Always* check the automated created git commits before pushing them.
 
+The automated commits contain only the files of their step (`composer.json` and `composer.lock`, or `package.json` and `package-lock.json` or `npm-shrinkwrap.json`). Other modified, staged or untracked files stay out of them, and a lock file the project does not track is skipped.
+
 See the default config [set.php](../deployer/dev/config/set.php) to adjust the release process to your needs.
 
 Hint: Use the following command to link your git user into the ddev container.

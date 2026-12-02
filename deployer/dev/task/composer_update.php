@@ -9,7 +9,7 @@ task('dev:release:composer_update_app', function () {
 })->desc('Update composer dependencies for app');
 
 task('dev:release:composer_update_ci', function () {
-    if (!checkStepIsEnabled('dev:composer_update_ci:composer_update_ci')) { return; }
+    if (!checkStepIsEnabled('dev:release:composer_update_ci')) { return; }
     composerUpdate('ci');
 })->desc('Update composer dependencies for ci');
 
@@ -36,5 +36,5 @@ function composerUpdate(string $mode = "app"): void {
 
     info($message);
     info("commit updates");
-    commit($message);
+    commit($message, [get("composer_path_$mode") . '/composer.json', get("composer_path_$mode") . '/composer.lock']);
 }

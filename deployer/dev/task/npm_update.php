@@ -32,12 +32,12 @@ task('dev:release:npm_update', function () {
         preg_match(get('dev_npm_audit_regex'), $result, $matches);
         if (isset($matches[1]) && intval($matches[1]) > 0) {
             $warning = "⚠️ Found " . $matches[1] . " npm package vulnerabilities, fix them manually using \"npm audit fix\"";
-            $warning($warning);
+            warning($warning);
             add('dev_additional_warnings', [$warning]);
         }
     } catch (Exception) {}
 
     info($message);
     info("commit updates");
-    commit($message);
+    commit($message, [get('npm_path_app') . '/package.json', get('npm_path_app') . '/package-lock.json', get('npm_path_app') . '/npm-shrinkwrap.json']);
 })->desc('Update npm dependencies');

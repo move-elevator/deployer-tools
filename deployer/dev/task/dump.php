@@ -28,4 +28,4 @@ task('dev:dump', function () {
     $dbSyncToolConfigPath = get('dev_db_sync_tool_config_path');
     runLocally(escapeshellarg($dbSyncTool) . " -f $dbSyncToolConfigPath/$dbSyncToolSync -y $dumpLocationOptions $additionalOptions", forceOutput: true);
 })
-    ->desc('Sync database with drush');
+    ->desc('Dump the database with db-sync-tool');
