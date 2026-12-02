@@ -57,10 +57,10 @@ A small PHPUnit suite in `tests/Unit` covers the pure functions: `FeatureUtility
 
 ## Code style and static analysis
 
-- PHP CS Fixer (`.php-cs-fixer.php`): `@PSR12`, short array syntax, trailing commas in multiline, Yoda style.
+- PHP CS Fixer (`.php-cs-fixer.php`): `konradmichalik/php-cs-fixer-preset` with the file header generated from `composer.json`, applied to `src/`, `deployer/` and `tests/`. `deployer/*/dist/` is excluded because it is copied to the target server. `declare_strict_types` and `fully_qualified_strict_types` are off, see the comments in the config.
 - PHPStan level 5 on `src/` and `deployer/`. `src/Database/Manager/MittwaldApi.php` is excluded because it needs the optional `mittwald/api-client`.
 - Rector via `eliashaeussler/rector-config`, PHP 8.1 target.
-- PHP CS Fixer and Rector are scoped to `src/`, the `deployer/` recipe scripts are only analysed by PHPStan.
+- Rector is scoped to `src/`.
 - EditorConfig is enforced through `ec` (`.editorconfig`).
 
 CI (`.github/workflows/cgl.yml`) calls a shared reusable workflow on every branch push with PHP 8.3 for lint and static analysis. `release.yml` runs a shared release workflow on tag push.
