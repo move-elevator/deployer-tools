@@ -109,16 +109,16 @@ set('deploy_payload', true);
 
 `deploy:payload` runs after `deploy:lock` and before the dev package check, so the check inspects the payload. It does the following:
 
-1. Copies `{{app_path}}` to `{{payload_path}}` (default `.build/payload`), leaving out `vendor/`, the `rsync_default_excludes` and the payload itself. Files that no longer exist in the source are removed from the payload, `vendor/` is kept between runs and reconciled by `composer install`. `payload_path` must be a path below `.build/`, because the copy deletes everything else in the target directory
+1. Copies `{{app_path}}` to `{{payload_path}}` (default `.build/payload/{{alias}}`), leaving out `vendor/`, the `rsync_default_excludes` and the payload itself. Files that no longer exist in the source are removed from the payload, `vendor/` is kept between runs and reconciled by `composer install`. `payload_path` must be a path below `.build/`, because the copy deletes everything else in the target directory
 2. Runs `composer install {{payload_composer_options}}` in the payload, by default with `--no-dev`. The default also has `--no-scripts`, so scripts from `composer.json` do not run there. Override `payload_composer_options` if the project needs them
 3. Makes `rsync_src` point to the payload
 
 Deployer keeps running from the workspace `vendor/`, which still has the dev packages. The deploy job needs Composer, plus Composer authentication for private packages. Add `/.build` to the project's `.gitignore`.
 
-The settings are read per host, and the payload is built for every selected host that enables it.
+The settings are read per host, and the payload is built for every selected host that enables it. The default `payload_path` contains the host alias, so hosts of one run each get their own payload and cannot overwrite each other. A custom `payload_path` has to keep that property when a run selects more than one host.
 
 | Setting | Default |
 |---------|---------|
 | `deploy_payload` | `false` |
-| `payload_path` | `.build/payload` |
+| `payload_path` | `.build/payload/{{alias}}` |
 | `payload_composer_options` | `--prefer-dist --no-progress --no-interaction --no-dev --optimize-autoloader --no-scripts` |

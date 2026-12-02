@@ -51,7 +51,8 @@ set('composer_options', '--verbose --prefer-dist --no-progress --no-interaction 
 // Opt-in: transfer a copy of the application with a --no-dev vendor/ instead of the workspace.
 // Deployer keeps running from the workspace vendor/, which still has the dev packages.
 set('deploy_payload', false);
-set('payload_path', '.build/payload');
+// per host, so hosts of one run cannot overwrite each other's payload
+set('payload_path', '.build/payload/{{alias}}');
 set('payload_composer_options', '--prefer-dist --no-progress --no-interaction --no-dev --optimize-autoloader --no-scripts');
 set('rsync_src', fn () => get('deploy_payload') ? '{{payload_path}}' : './{{app_path}}');
 
