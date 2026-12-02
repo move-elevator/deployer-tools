@@ -64,6 +64,8 @@ When `feature:index` runs with this manager type, the feature branch overview pa
 
 This database manager type uses the [Mittwald API](https://developer.mittwald.de/) to create and delete databases on Mittwald hosting environments. The database creation is asynchronous - after the API returns, it polls the MySQL user status until it reports "ready" and verifies TCP connectivity before proceeding.
 
+Both operations can be repeated: a retried deployment reuses the database that already exists for the instance instead of creating another one, and deleting a database that does not exist only logs a message.
+
 > [!NOTE]
 > The Mittwald API client is an optional dependency. Install it with `composer require mittwald/api-client`.
 
