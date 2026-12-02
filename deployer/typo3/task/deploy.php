@@ -15,6 +15,9 @@ task('deploy', [
     // Standard deployer task.
     'deploy:lock',
 
+    // Opt-in (deploy_payload): build the dev-free copy that rsync transfers. Must run before the dev package check.
+    'deploy:payload',
+
     // Warn about (or abort on) dev packages in the rsync source.
     'deploy:check:dev_packages',
 

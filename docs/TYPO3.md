@@ -11,6 +11,7 @@ The TYPO3 documentation describes the deployment and initialization process of a
   + [Clearing and Warming the cache](#clearing-and-warming-the-cache)
   + [Updating the database](#updating-the-database)
   + [Additional Setup](#additional-setup)
+  + [Payload without dev packages](#payload-without-dev-packages)
 
 
 The deployment workflow uses the deployer package [deployer-extended](https://github.com/sourcebroker/deployer-extended) as basis.
@@ -95,3 +96,29 @@ This command runs following TYPO3 CMS specific commands from the typo3_console:
 ```bash
 dep deploy:additional_setup
 ```
+
+### Payload without dev packages
+
+By default `rsync` transfers the workspace including `vendor/`, so every `require-dev` package reaches the host. The [dev package check](RSYNC.md) lists them. In TYPO3 Composer mode a dev-only extension is active in production.
+
+With `deploy_payload` the deployment builds a separate copy of the application and transfers that instead:
+
+```php
+set('deploy_payload', true);
+```
+
+`deploy:payload` runs after `deploy:lock` and before the dev package check, so the check inspects the payload. It does the following:
+
+1. Copies `{{app_path}}` to `{{payload_path}}` (default `.build/payload`), leaving out `vendor/`, the `rsync_default_excludes` and the payload itself. Files that no longer exist in the source are removed from the payload, `vendor/` is kept between runs and reconciled by `composer install`. `payload_path` must be a path below `.build/`, because the copy deletes everything else in the target directory
+2. Runs `composer install {{payload_composer_options}}` in the payload, by default with `--no-dev`
+3. Makes `rsync_src` point to the payload
+
+Deployer keeps running from the workspace `vendor/`, which still has the dev packages. The deploy job needs Composer, plus Composer authentication for private packages. Add `/.build` to the project's `.gitignore`.
+
+The settings are read per host, and the payload is built for every selected host that enables it.
+
+| Setting | Default |
+|---------|---------|
+| `deploy_payload` | `false` |
+| `payload_path` | `.build/payload` |
+| `payload_composer_options` | `--prefer-dist --no-progress --no-interaction --no-dev --optimize-autoloader --no-scripts` |
