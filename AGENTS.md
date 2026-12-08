@@ -63,7 +63,7 @@ A small PHPUnit suite in `tests/Unit` covers the pure functions: `FeatureUtility
 - Rector is scoped to `src/`.
 - EditorConfig is enforced through `ec` (`.editorconfig`).
 
-CI (`.github/workflows/cgl.yml`) calls a shared reusable workflow on every branch push with PHP 8.3 for lint and static analysis. `release.yml` runs a shared release workflow on tag push.
+CI (`.github/workflows/cgl.yml`) calls a shared reusable workflow on pushes to `main` and `renovate/**` and on pull requests with PHP 8.3 for lint and static analysis. `release.yml` runs a shared release workflow on tag push.
 
 ## Git workflow
 
