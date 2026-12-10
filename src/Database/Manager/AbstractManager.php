@@ -63,6 +63,14 @@ abstract class AbstractManager
         return substr($project, 0, $projectBudget).$separator.$feature;
     }
 
+    /**
+     * The database name the instance actually uses, managers with a fixed database pool override this.
+     */
+    public function resolveDatabaseName(?string $feature = null): string
+    {
+        return $this->getDatabaseName($feature);
+    }
+
     final public function getFeatureName(?string $feature = null): string
     {
         // only null and blank count as absent, "0" is a valid instance name

@@ -57,7 +57,7 @@ class Simple extends AbstractManager implements ManagerInterface
         debug('Deleting database');
         $this->ensureDatabasePoolExists();
         $this->initDatabaseConfiguration(feature: $feature);
-        $this->dropTables($this->getDatabaseName($feature));
+        $this->dropTables($this->resolveDatabaseName($feature));
         $this->assignmentManager->removeAssignment($this->getFeatureName($feature));
     }
 
@@ -66,7 +66,7 @@ class Simple extends AbstractManager implements ManagerInterface
         debug('Check database exists');
         $feature = $this->getFeatureName($feature);
         $this->ensureDatabasePoolExists();
-        $databaseName = $this->getDatabaseName($feature);
+        $databaseName = $this->resolveDatabaseName($feature);
 
         if (empty($databaseName)) {
             return false;
@@ -84,7 +84,7 @@ class Simple extends AbstractManager implements ManagerInterface
         return $count > 0;
     }
 
-    public function getDatabaseName(?string $feature = null): string
+    public function resolveDatabaseName(?string $feature = null): string
     {
         $databaseAssignment = $this->assignmentManager->getAssignment($this->getFeatureName($feature));
 

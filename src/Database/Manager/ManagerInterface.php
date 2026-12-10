@@ -23,5 +23,5 @@ interface ManagerInterface
 
     public function exists(?string $feature = null): bool;
 
-    public function getDatabaseName(?string $feature = null): string;
+    public function resolveDatabaseName(?string $feature = null): string;
 }
