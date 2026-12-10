@@ -22,10 +22,12 @@ return Config::create()
     )
     // Recipe files call trim() and friends on get() values, strict types would turn a null into a TypeError.
     // Inside "namespace Deployer;" the shortened \Exception would resolve to Deployer\Exception.
+    // The manager hooks of AbstractManager (resolveDatabaseName) are meant to be overridden, a blanket final breaks Simple.
     ->withRule(
         RuleSet::fromArray([
             'declare_strict_types' => false,
             'fully_qualified_strict_types' => false,
+            'final_public_method_for_abstract_class' => false,
         ]),
     )
     // dist/ is copied to the target server and runs standalone

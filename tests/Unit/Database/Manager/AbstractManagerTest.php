@@ -71,6 +71,11 @@ final class AbstractManagerTest extends TestCase
         self::assertSame(str_repeat('f', 63), $this->manager->getDatabaseName(str_repeat('f', 70)));
     }
 
+    public function testResolveDatabaseNameDefaultsToTheGeneratedName(): void
+    {
+        self::assertSame($this->manager->getDatabaseName('feature/ABC-12'), $this->manager->resolveDatabaseName('feature/ABC-12'));
+    }
+
     public function testGetDatabaseNameUsesTheHostnameFormOfTheFeatureWhenAUrlPatternIsSet(): void
     {
         set('feature_url_pattern', 'https://<feature>.example.test');

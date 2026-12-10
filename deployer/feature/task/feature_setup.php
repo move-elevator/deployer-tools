@@ -75,7 +75,7 @@ function checkFeatureBranchExists(): bool
 function renderRemoteTemplates(): void
 {
     debug('Rendering remote template');
-    $databaseName = DbUtility::getDatabaseManager()->getDatabaseName();
+    $databaseName = DbUtility::getDatabaseManager()->resolveDatabaseName();
     // the normalized name, matching the instance directory and url segment
     $feature = get('feature');
     $templates = get('feature_templates');
