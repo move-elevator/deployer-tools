@@ -162,7 +162,7 @@ before('deploy:success', 'feature:notify');
 
 > Hint: it is possible to mute the notification by providing the environment variable `DEPLOYER_CONFIG_NOTIFICATION_MUTE`.
 
-The MS Teams webhook comes from `msteams_webhook` or the environment variable `DEPLOYER_CONFIG_NOTIFICATION_MSTEAMS_WEBHOOK`. A missing webhook or a request that cannot be sent only logs a warning, the deployment is not failed.
+The MS Teams webhook comes from `msteams_webhook` or the environment variable `DEPLOYER_CONFIG_NOTIFICATION_MSTEAMS_WEBHOOK`. A missing webhook or a request that cannot be sent only logs a warning, the deployment is not failed. A webhook from the Teams Workflows app needs `set('msteams_webhook_version', 2);`, see [Security check](SECURITY.md#notification).
 
 ### Synchronization
 The `feature:sync` command synchronizes the feature branch instance with data from a different instance using [php-sync-tool](https://github.com/konradmichalik/php-sync-tool) or the legacy [db-sync-tool](https://github.com/jackd248/db-sync-tool) (see the [prerequisites](#prerequirements)).

@@ -79,8 +79,9 @@ function sendMessage(string $message = '', string $color = ''): bool
     $curlTimeout = getenv('DEPLOYER_CONFIG_NOTIFICATION_MSTEAMS_TIMEOUT') ?: 10;
     // a notification must not fail the deployment, callers that depend on it check the result
     try {
-        Httpie::post($msTeamsWebhook)
+        $response = Httpie::post($msTeamsWebhook)
             ->setopt(\CURLOPT_TIMEOUT, $curlTimeout)
+            ->header('Content-Type', 'application/json')
             ->body($body)
             ->send($info);
     } catch (Throwable $exception) {
@@ -90,7 +91,8 @@ function sendMessage(string $message = '', string $color = ''): bool
     }
 
     if (($info['http_code'] ?? 0) >= 400) {
-        warning('MS Teams rejected the notification with HTTP '.$info['http_code']);
+        $reason = trim(mb_substr($response->body(), 0, 500));
+        warning('MS Teams rejected the notification with HTTP '.$info['http_code'].('' !== $reason ? ': '.$reason : ''));
 
         return false;
     }
