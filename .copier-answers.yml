@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: 0.1.0
+_commit: 0.1.2
 _src_path: git@github.com:konradmichalik/php-package-template.git
 author_email: km@move-elevator.de
 author_name: Konrad Michalik
@@ -9,6 +9,7 @@ copyright_year: 2026
 description: The Deployer Tools combine multiple deployer recipes for an improved
     deployment process and workflow.
 license: GPL-3.0-or-later
+maintainer: konradmichalik
 own_tests: true
 package_name: deployer-tools
 php_max: '8.5'
