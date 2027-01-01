@@ -8,7 +8,7 @@ Deployer Tools (`move-elevator/deployer-tools`) is a PHP library of [Deployer](h
 
 The repository is the library itself: task definitions are loaded via `require_once` into a consuming project's `deploy.php`. There is no application runtime here.
 
-- PHP `^8.1`, `deployer/deployer` `^8.0`, `sourcebroker/deployer-extended` `^24.2`, `sourcebroker/deployer-loader` `^5.0`
+- PHP `^8.3`, `deployer/deployer` `^8.0`, `sourcebroker/deployer-extended` `^24.2`, `sourcebroker/deployer-loader` `^5.0`
 - Optional dependency: `mittwald/api-client`
 
 ## Structure
@@ -59,7 +59,7 @@ A small PHPUnit suite in `tests/Unit` covers the pure functions: `FeatureUtility
 
 - PHP CS Fixer (`.php-cs-fixer.php`): `konradmichalik/php-cs-fixer-preset` with the file header generated from `composer.json`, applied to `src/`, `deployer/` and `tests/`. `deployer/*/dist/` is excluded because it is copied to the target server. `declare_strict_types`, `fully_qualified_strict_types` and `final_public_method_for_abstract_class` are off (the last one keeps manager hooks such as `resolveDatabaseName()` overridable), see the comments in the config.
 - PHPStan level 5 on `src/` and `deployer/`. `src/Database/Manager/MittwaldApi.php` is excluded because it needs the optional `mittwald/api-client`.
-- Rector via `eliashaeussler/rector-config`, PHP 8.1 target.
+- Rector via `eliashaeussler/rector-config`, PHP 8.3 target.
 - Rector is scoped to `src/`.
 - EditorConfig is enforced through `ec` (`.editorconfig`).
 
