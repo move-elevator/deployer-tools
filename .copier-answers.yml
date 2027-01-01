@@ -12,7 +12,7 @@ license: GPL-3.0-or-later
 own_tests: true
 package_name: deployer-tools
 php_max: '8.5'
-php_min: '8.1'
+php_min: '8.3'
 php_namespace: MoveElevator\DeployerTools
 rector: true
 vendor: move-elevator
